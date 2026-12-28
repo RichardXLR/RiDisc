@@ -57,7 +57,7 @@ function stubDownloadDom() {
   });
   vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
     downloads.push(blob as Blob);
-    return 'blob:grok-transfer';
+    return 'blob:file-transfer';
   });
   vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
   return downloads;
@@ -70,7 +70,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('Grok P2P transfer: empty files, packets, progress', () => {
+describe('P2P transfer: empty files, packets, progress', () => {
   it('completes an empty file using EOF only and reports 100% progress', async () => {
     const onPreviewReady = vi.fn();
     const states: FileTransferState[] = [];
@@ -160,7 +160,7 @@ describe('Grok P2P transfer: empty files, packets, progress', () => {
   });
 });
 
-describe('Grok P2P transfer: cancel during read and send', () => {
+describe('P2P transfer: cancel during read and send', () => {
   it('stops sending after cancel while a slow slice read is in flight', async () => {
     const read = deferred<ArrayBuffer>();
     const packets: ArrayBuffer[] = [];
@@ -217,7 +217,7 @@ describe('Grok P2P transfer: cancel during read and send', () => {
   });
 });
 
-describe('Grok P2P transfer: disconnect, reconnect and room teardown', () => {
+describe('P2P transfer: disconnect, reconnect and room teardown', () => {
   it('fails an in-flight download on disconnect and allows a retry after the peer returns', async () => {
     const peers = new Map<string, object>([['sender', {}]]);
     const sendToPeerById = vi.fn(() => true);
@@ -261,7 +261,7 @@ describe('Grok P2P transfer: disconnect, reconnect and room teardown', () => {
     await tick();
     expect(URL.createObjectURL).toHaveBeenCalled();
     ft.destroy();
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:grok-transfer');
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:file-transfer');
   });
 
   it('does not keep inbound staging buffers after cancel', async () => {
@@ -275,7 +275,7 @@ describe('Grok P2P transfer: disconnect, reconnect and room teardown', () => {
   });
 });
 
-describe('Grok chat files controller', () => {
+describe('Chat files controller', () => {
   function setup(fileTransfer: Partial<FileTransferManager> = {}) {
     vi.stubGlobal('window', { innerWidth: 1440 });
     vi.stubGlobal('document', { createElement: () => ({ content: {} }) });

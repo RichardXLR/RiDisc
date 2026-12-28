@@ -4471,7 +4471,7 @@ mod tests {
 
     // -----------------------------------------------------------------------
     // Real Silicon E2E Bridge: RX 580 AMF / MF HW -> str0m UDP -> Headless Chromium
-    // Invoked by `@qa`'s `bench-native-engine-v210.mjs` via `RIDISC_E2E_SIGNAL_URL`
+    // Invoked by `bench-native-engine-v210.mjs` via `RIDISC_E2E_SIGNAL_URL`
     // -----------------------------------------------------------------------
     #[cfg(windows)]
     #[test]

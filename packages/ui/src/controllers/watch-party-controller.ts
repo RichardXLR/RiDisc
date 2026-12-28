@@ -1870,7 +1870,7 @@ export function createWatchPartyController(deps: WatchPartyControllerDeps) {
     updatedAt = ownerMode
       ? Math.max(now, lastOwnerOverrideAt + 1, (activeGrant?.issuedAt ?? 0) + 1)
       : now;
-    if (ownerMode) {
+    if (ownerMode && !approvingRequestId) {
       lastOwnerOverrideAt = updatedAt;
     }
     localAnchorMs = now;
@@ -3007,14 +3007,33 @@ export function createWatchPartyController(deps: WatchPartyControllerDeps) {
         issuedAt,
         expiresAt,
       };
-      const canonical = buildRoomWatchPartyGrantCanonical(unsignedGrant);
-      const signatureHex = (await bridge.signRoomAuthPayload(canonical)).toLowerCase();
+      let grantToSign = unsignedGrant;
+      let canonical = buildRoomWatchPartyGrantCanonical(grantToSign);
+      let signatureHex = (await bridge.signRoomAuthPayload(canonical)).toLowerCase();
       if (isDestroyed() || revision !== roomRevision || !isLocalOwner() || approvingRequestId !== req.requestId) return;
 
-      const grant: RoomWatchPartyGrant = { ...unsignedGrant, signatureHex };
+      // An in-flight owner heartbeat can finish signing while the grant is being
+      // signed and bump lastOwnerOverrideAt past issuedAt. Re-issue in that case
+      // so the delegated grant still locks the owner out of playback control.
+      if (lastOwnerOverrideAt >= grantToSign.issuedAt) {
+        const issuedAt = lastOwnerOverrideAt + 1;
+        grantToSign = {
+          ...grantToSign,
+          issuedAt,
+          expiresAt: issuedAt + WP_GRANT_TTL_MS,
+        };
+        canonical = buildRoomWatchPartyGrantCanonical(grantToSign);
+        signatureHex = (await bridge.signRoomAuthPayload(canonical)).toLowerCase();
+        if (isDestroyed() || revision !== roomRevision || !isLocalOwner() || approvingRequestId !== req.requestId) return;
+      }
+
+      const grant: RoomWatchPartyGrant = { ...grantToSign, signatureHex };
       ownerGrantSeq = nextSeq;
       highestGrantSeq = Math.max(highestGrantSeq, nextSeq);
       activeGrant = grant;
+      if (lastOwnerOverrideAt >= grant.issuedAt) {
+        lastOwnerOverrideAt = grant.issuedAt - 1;
+      }
       cachedRemoteAuthorizedPacket = null;
 
       // Yield any local Owner capture/playback/heartbeat cleanly without broadcasting a revoking sync
@@ -3347,6 +3366,7 @@ export function createWatchPartyController(deps: WatchPartyControllerDeps) {
       return;
     }
     const wasActive = active;
+    const grantAtStop = activeGrant;
     const prevFileId = fileMeta?.id ?? null;
     if (prevFileId) {
       releaseVideoSource(prevFileId);
@@ -3391,12 +3411,13 @@ export function createWatchPartyController(deps: WatchPartyControllerDeps) {
     setPanelOpen(false);
     if (wasActive) {
       const signed = await signAndBroadcastState();
-      if (owner || !active) {
+      // A new grant may have been approved while the stop signature was in flight.
+      if ((owner || !active) && activeGrant === grantAtStop) {
         activeGrant = null;
       }
       if (!signed || active) return;
       toast('Reprodução encerrada', 'info', 2000);
-    } else if (owner) {
+    } else if (owner && activeGrant === grantAtStop) {
       activeGrant = null;
     }
   }

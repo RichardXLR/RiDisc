@@ -1,6 +1,5 @@
 /* ===========================================================================
    RiDisc Liquid Glass v3 — Apple Motion, A11y Focus & Responsive System
-   Owned exclusively by @ux-motion
    Contract:
    - Animates EXCLUSIVELY GPU-composited properties (transform, opacity)
    - Zero permanent will-change, zero layout thrashing, 60–120fps stable
@@ -803,7 +802,7 @@ input[type="range"]:focus-visible {
 }
 
 /* Reinforce 0px top-clipping + 0px body-occlusion contract on 1st chat message
-   (synchronized with @ui-architect #chat-messages padding-top: 18px & compact 26px pill) */
+   (synchronized with #chat-messages padding-top: 18px and the compact 26px pill) */
 .msg-row:hover,
 .msg-row:focus-within,
 .msg-row.is-actions-open {

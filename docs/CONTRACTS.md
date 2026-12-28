@@ -1,16 +1,15 @@
-# RiDisc P2P — Contratos de Fronteira & Mapa de Posse (Core Swarm)
+# RiDisc P2P — Contratos de fronteira
 
-> Documento congelado na Fase 1 pelo Diretor de Excelência Técnica.
-> Todos os módulos TypeScript e Rust devem aderir estritamente a estes contratos.
+Este documento descreve os contratos entre os módulos TypeScript e Rust. Mudanças nessas fronteiras precisam manter o protocolo, a persistência e a ponte de plataforma compatíveis.
 
-## 1. Mapa de Posse Exclusiva de Arquivos
+## 1. Organização dos módulos
 
-| Agente | Posse Exclusiva | Somente Leitura |
+| Área | Arquivos | Observação |
 | :--- | :--- | :--- |
-| **coordinator** *(Diretor)* | `docs/CONTRACTS.md`, `Cargo.toml`, `package.json`, `tsconfig.base.json`, `docs/ARCHITECTURE.md`, `docs/BENCHMARKS.md` | Todo o repositório |
-| **fullstack-architect** | `packages/protocol/**`, `packages/platform/**`, `crates/core/**`, `crates/network/**`, `apps/desktop/src-tauri/**` | `docs/CONTRACTS.md`, `public/js/**` |
-| **ui-ux-frontend** | `packages/core/**`, `packages/ui/**`, `apps/desktop/index.html`, `apps/desktop/vite.config.ts`, `apps/desktop/tsconfig.json`, `apps/desktop/package.json`, `apps/desktop/src/**`, `apps/web/**` | `docs/CONTRACTS.md`, `packages/protocol/**`, `packages/platform/**`, `public/**` |
-| **debugging-qa** | `tests/**`, `scripts/benchmark-windows.ps1`, relatórios de auditoria P0/P1/P2 | Código de produção (edita somente com autorização explícita para fix cirúrgico) |
+| Workspace e docs | `docs/CONTRACTS.md`, `Cargo.toml`, `package.json`, `tsconfig.base.json`, `docs/ARCHITECTURE.md`, `docs/BENCHMARKS.md` | Configuração do monorepo e documentação |
+| Núcleo e rede | `packages/protocol/**`, `packages/platform/**`, `crates/core/**`, `crates/network/**`, `apps/desktop/src-tauri/**` | Protocolo, identidade, armazenamento e IPC nativo |
+| Interface | `packages/core/**`, `packages/ui/**`, `apps/desktop/**`, `apps/web/**` | WebRTC, áudio, UI compartilhada e entrypoints |
+| Testes | `tests/**`, `scripts/benchmark-windows.ps1` | Suíte Vitest e benchmark local |
 
 ## 2. Regras Inegociáveis
 
@@ -24,7 +23,7 @@
    - Áudio Estúdio HD 256 kbps estéreo + **GTCRN Neural WASM SIMD** (carregamento sob demanda ao entrar em voz; processamento único reutilizado para todos os peers).
    - Transmissão de tela até **120fps por GPU** (H264 Baseline `4200`, 0 ms playout buffer, tela inteira Windows, áudio do sistema, prévia integrada no próprio card do participante, nunca abre automaticamente).
    - Chat `#geral` + **Chat Privado (DM)** + mensagens de áudio Opus + apagar próprias mensagens + envio de arquivos até **4 GB** por DataChannel binário + limite de nome de **16 caracteres**.
-   - Novas capacidades descentralizadas: Identidade Ed25519 (DPAPI no Windows) + exportação/importação criptografada, **Salas por senha sem servidor central** (tópico/chave derivada HMAC-SHA256, com entrada direta automática por senha, `#geral`, voz e Chat Privado/DM), Sinalização WebRTC via libp2p, Relay voluntário opt-in com limites, Painel de Diagnóstico completo (PeerID, conexões diretas vs retransmitidas, AutoNAT/DHT/mDNS, latência/jitter/perda/bitrate, GTCRN, CPU/RAM reais, aviso de privacidade de IP P2P), Bandeja do Windows, Autostart opcional e Notificações nativas. *(Nota: os recursos "Comunidade", sistema de convites, lista de amigos/adicionar pessoas e QR Code foram removidos da UI e da superfície IPC a pedido do usuário; o fluxo volta a ser direto apenas colocando a senha da sala e entrando automaticamente.)*
+   - Novas capacidades descentralizadas: Identidade Ed25519 (DPAPI no Windows) + exportação/importação criptografada, **Salas por senha sem servidor central** (tópico/chave derivada HMAC-SHA256, com entrada direta automática por senha, `#geral`, voz e Chat Privado/DM), Sinalização WebRTC via libp2p, Relay voluntário opt-in com limites, Painel de Diagnóstico completo (PeerID, conexões diretas vs retransmitidas, AutoNAT/DHT/mDNS, latência/jitter/perda/bitrate, GTCRN, CPU/RAM reais, aviso de privacidade de IP P2P), Bandeja do Windows, Autostart opcional e Notificações nativas. *(Nota: os recursos "Comunidade", sistema de convites, lista de amigos/adicionar pessoas e QR Code foram removidos da UI e da superfície IPC. O fluxo atual entra na sala só com a senha.)*
 
 ## 3. Protocolo v1 (`PROTOCOL_VERSION = 1`)
 

@@ -43,6 +43,23 @@ function deferred<T = void>() {
 
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
+async function pumpUntil(predicate: () => boolean, steps = 200): Promise<void> {
+  for (let i = 0; i < steps && !predicate(); i++) {
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    await vi.advanceTimersByTimeAsync(20);
+  }
+}
+
+async function waitForMeshReady(mesh: { waitUntilReady(timeoutMs?: number): Promise<boolean> }): Promise<void> {
+  let settled = false;
+  const ready = mesh.waitUntilReady(2000).then((ok) => {
+    settled = true;
+    return ok;
+  });
+  await pumpUntil(() => settled);
+  await ready;
+}
+
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -937,7 +954,7 @@ describe('BUG-015: EncryptedBrokerBus avoids WAN HOL-blocking and drains immedia
       onRtcSignal: vi.fn(),
     });
 
-    await mesh.waitUntilReady(500);
+    await waitForMeshReady(mesh);
     // Drain any initial startup hello/presence on txChain before starting the burst measurement
     await mesh.broadcastPresence();
     localPublishes.length = 0;
@@ -953,6 +970,12 @@ describe('BUG-015: EncryptedBrokerBus avoids WAN HOL-blocking and drains immedia
     const presenceP = mesh.broadcastPresence();
 
     // Wait for the 1st signal to finish real WebCrypto AES-GCM and enter waitForWanReady(1200)
+    let firstPublished = false;
+    void firstBurstPublished.promise.then(() => {
+      firstPublished = true;
+    });
+    await pumpUntil(() => firstPublished);
+    if (!firstPublished) throw new Error('first RTC signal was not published');
     await firstBurstPublished.promise;
     await new Promise<void>((r) => setImmediate(r));
 
@@ -990,7 +1013,7 @@ describe('BUG-015: EncryptedBrokerBus avoids WAN HOL-blocking and drains immedia
       onRtcSignal: vi.fn(),
     });
 
-    await mesh.waitUntilReady(500);
+    await waitForMeshReady(mesh);
     await mesh.broadcastPresence();
     publishCount = 0;
     tracking = true;
@@ -1002,6 +1025,12 @@ describe('BUG-015: EncryptedBrokerBus avoids WAN HOL-blocking and drains immedia
     const s4 = mesh.sendRtcSignal('peer-remote', { type: 'candidate', candidate: { candidate: 'c-3' } });
 
     // Wait for s1 to finish AES-GCM + localTransport.publish and sit inside waitForWanReady(1200)
+    let firstSignalPublished = false;
+    void firstSignalInWait.promise.then(() => {
+      firstSignalPublished = true;
+    });
+    await pumpUntil(() => firstSignalPublished);
+    if (!firstSignalPublished) throw new Error('first queued RTC signal was not published');
     await firstSignalInWait.promise;
     await new Promise<void>((r) => setImmediate(r));
     expect(publishCount).toBe(1);

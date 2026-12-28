@@ -1,7 +1,7 @@
 /* ===========================================================================
    RiDisc Liquid Glass v3 Master Layer (Apple macOS Sequoia / Pro Studio / Linear)
    - Calibrated translucent Liquid Glass (blur 24px saturate 160%), crisp 1px hairlines
-   - Default Apple System Blue (#0071e3, WCAG AA 4.75:1), zero AI purple / casino green
+   - Default Apple System Blue (#0071e3, WCAG AA 4.75:1)
    - Opaque precision Whiteboard canvas & high-density Soundboard (zero avatar bleed)
    - 100% compatible with custom user themes, Light/Dark modes, Reduced Transparency & Perf Mode
    - Leaves base packages/ui/src/styles.css 100% byte-for-byte untouched
@@ -2463,7 +2463,7 @@
   border-top-color: rgba(15, 23, 42, 0.075);
 }
 
-/* Preserve toast z-index without overriding @ux-motion responsive top offsets */
+/* Preserve toast z-index without overriding responsive top offsets */
 .toast-container {
   z-index: var(--z-toast, 300);
 }

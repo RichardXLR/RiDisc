@@ -11,10 +11,8 @@ This policy governs the cryptographic code signing of official Windows release b
 | Role | GitHub Account / Scope | Responsibilities |
 | --- | --- | --- |
 | **Committers** | Project maintainers & open-source contributors via Pull Requests | Submit source code changes to the public GitHub repository |
-| **Reviewers** | Project maintainer (`Richard`) | Review all code changes, automated CI test results, and security checks before merge to `main` |
-| **Approvers** | Project maintainer (`Richard`) | Create signed release tags (`v*`) and approve release signing requests in SignPath |
-
-*(Maintainer note: Update the GitHub handle above to match your exact GitHub username before submitting your SignPath Foundation application.)*
+| **Reviewers** | Project maintainer (`RichardXLR`) | Review all code changes, automated CI test results, and security checks before merge to `main` |
+| **Approvers** | Project maintainer (`RichardXLR`) | Create signed release tags (`v*`) and approve release signing requests in SignPath |
 
 ## 3. Trusted Build & Signing Process
 

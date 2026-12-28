@@ -13,14 +13,14 @@ Cada instalação do RiDisc no Windows opera como um **nó autônomo** de uma re
   - **Rust (`crates/core`, `crates/network`, `apps/desktop/src-tauri`):** identidade Ed25519, proteção Windows DPAPI, rede P2P `rust-libp2p`, persistência SQLite WAL, sincronização assinada, rate limiting, ciclo de vida Windows (bandeja, autostart, notificações, retomada após suspensão) e telemetria real de CPU/RAM.
   - **TypeScript `strict` (`packages/protocol`, `packages/platform`, `packages/core`, `packages/ui`):** protocolo versionado v1, adaptadores de plataforma desacoplados, motor WebRTC multimídia (`RTCMesh`), motor de áudio (`AudioEngine`), transferência binária de arquivos até 4 GiB (`FileTransferManager`), tema/Liquid Glass e interface compartilhada.
   - **WASM sob demanda:** inferência neural **GTCRN** (`onnxruntime-web` SIMD + `AudioWorklet` + `gtcrn_simple.onnx`) carregada de forma preguiçosa (*lazy*) exclusivamente ao entrar em canal de voz, com processamento único do microfone reutilizado para todos os peers.
-- **Nota de escopo — Fluxo Direto por Senha (Remoção de Comunidade, Convites, Amigos e QR Code):** a pedido do usuário, foram removidos da interface e da superfície IPC: **Comunidades** (criação/canais/cargos/moderação), **sistema de convites**, **sistema de adicionar pessoas/amigos** (`#nav-sidebar`) e **QR Code** (`packages/core/src/qr.ts`). O aplicativo preserva o fluxo clássico e direto do RiDisc: basta informar a **senha da sala** (`Entrar na Sala` ou `Criar Sala` com nome opcional) para entrar automaticamente na sala P2P e na chamada de voz, com **Chat Privado (DM)** acessível pelo painel de membros ("dois bonecos"). Os 10 comandos IPC sem uso foram removidos da ponte (`PlatformBridge` e `commands.rs`), restando **21 comandos IPC** ativos e **10 push events**. Internamente, o schema SQLite e a sincronização de salas por senha preservam os tipos `CommunitySummary` (`isPasswordRoom: true`), `ChannelRecord`, `list_communities` e `join_community_by_password`.
+- **Nota de escopo — Fluxo Direto por Senha (Remoção de Comunidade, Convites, Amigos e QR Code):** foram removidos da interface e da superfície IPC: **Comunidades** (criação/canais/cargos/moderação), **sistema de convites**, **sistema de adicionar pessoas/amigos** (`#nav-sidebar`) e **QR Code** (`packages/core/src/qr.ts`). O aplicativo preserva o fluxo clássico e direto do RiDisc: basta informar a **senha da sala** (`Entrar na Sala` ou `Criar Sala` com nome opcional) para entrar automaticamente na sala P2P e na chamada de voz, com **Chat Privado (DM)** acessível pelo painel de membros ("dois bonecos"). Os 10 comandos IPC sem uso foram removidos da ponte (`PlatformBridge` e `commands.rs`), restando **21 comandos IPC** ativos e **10 push events**. Internamente, o schema SQLite e a sincronização de salas por senha preservam os tipos `CommunitySummary` (`isPasswordRoom: true`), `ChannelRecord`, `list_communities` e `join_community_by_password`.
 
 ---
 
 ## 2. Organização do Monorepo & Isolamento Desktop ↔ Web
 
 ```text
-litecord/
+ridisc/
 ├── Cargo.toml                       # Workspace Rust (release opt-level="z", thin LTO, strip)
 ├── package.json                     # Workspaces npm + scripts de build/typecheck/test
 ├── tsconfig.base.json               # TypeScript strict + noUncheckedIndexedAccess

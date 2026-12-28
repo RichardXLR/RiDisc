@@ -898,12 +898,16 @@ describe('BUG-009: Watch Party Ed25519 delegated grant race protection', () => {
           grantCountBefore + 1
         );
       });
-      expect(h.ctrl.isActive()).toBe(false);
-      expect(h.ctrl.isVideoController()).toBe(false);
+      await vi.waitFor(() => {
+        expect(h.ctrl.isActive()).toBe(false);
+        expect(h.ctrl.isVideoController()).toBe(false);
+      });
 
       h.ctrl.handlePeerDisconnected(peerB.peerId);
-      expect(h.ctrl.isVideoController()).toBe(true);
-      expect(h.ctrl.getLaunchedByPeerId()).toBeNull();
+      await vi.waitFor(() => {
+        expect(h.ctrl.isVideoController()).toBe(true);
+        expect(h.ctrl.getLaunchedByPeerId()).toBeNull();
+      });
     } finally {
       h.ctrl.destroy();
     }

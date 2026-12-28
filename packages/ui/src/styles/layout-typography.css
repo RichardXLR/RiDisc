@@ -1,6 +1,5 @@
 /* ===========================================================================
    RiDisc Crystal Liquid Glass v2.0.12 — Minimalist Layout, Grid, Radii & Typography
-   Owned exclusively by @ui-architect
    Scope:
    - Concentric radii contract (--r-sheet / --r-card / --r-box / --r-ctrl / --r-inner / --r-pill)
    - Editorial Apple/Linear typography (--font-display / --font-sans / --font-mono, tracking, tabular-nums)
@@ -1341,7 +1340,7 @@ body {
   line-height: 1.35;
 }
 
-/* Reserve right space for @glass custom Apple select chevron */
+/* Reserve right space for the custom select chevron */
 .field select {
   padding-right: 34px;
 }
@@ -2245,7 +2244,7 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
-   10. Toasts — Dynamic-Island Pill Typography & Radii (Position owned by @ux-motion)
+   10. Toasts — Dynamic-Island Pill Typography & Radii
    --------------------------------------------------------------------------- */
 .toast {
   display: flex;
