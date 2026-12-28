@@ -1,0 +1,1804 @@
+/* ===========================================================================
+   RiDisc Liquid Glass v3 — Apple Motion, A11y Focus & Responsive System
+   Owned exclusively by @ux-motion
+   Contract:
+   - Animates EXCLUSIVELY GPU-composited properties (transform, opacity)
+   - Zero permanent will-change, zero layout thrashing, 60–120fps stable
+   - Zero overrides of desktop colors, glass materials, shadows or typography
+   - Preserves all RiDisc functional, theater, a11y & mobile contracts
+   =========================================================================== */
+
+:root {
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --dur-fast: 140ms;
+  --dur-med: 200ms;
+  --dur-slow: 240ms;
+}
+
+/* ---------------------------------------------------------------------------
+   1. GPU-Only Keyframes (transform & opacity ONLY)
+   --------------------------------------------------------------------------- */
+@keyframes ridisc-hub-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.976);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modal-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-island-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes actions-pill-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes drawer-drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popover-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sheet-slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes lightbox-zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes live-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(0.84);
+  }
+}
+
+@keyframes rec-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(0.84);
+  }
+}
+
+@keyframes auth-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20%, 60% {
+    transform: translateX(-4px);
+  }
+  40%, 80% {
+    transform: translateX(4px);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   2. Surface Entrances & Organic Status Motion
+   --------------------------------------------------------------------------- */
+.room-hub-card {
+  animation: ridisc-hub-enter var(--dur-slow) var(--ease-spring) both;
+}
+
+.modal-backdrop {
+  animation: modal-fade-in var(--dur-fast) var(--ease-out) both;
+}
+
+.modal {
+  animation: modal-rise-in var(--dur-med) var(--ease-spring) both;
+}
+
+.lightbox-img {
+  animation: lightbox-zoom-in var(--dur-med) var(--ease-spring) both;
+}
+
+.emoji-popover {
+  transform-origin: bottom right;
+  animation: popover-pop-in var(--dur-fast) var(--ease-spring) both;
+}
+
+.member-action-drawer {
+  transform-origin: top center;
+  animation: drawer-drop-in var(--dur-fast) var(--ease-spring) both;
+}
+
+.audio-record-bar {
+  animation: drawer-drop-in var(--dur-fast) var(--ease-spring) both;
+}
+
+.chat-drop-overlay {
+  animation: modal-fade-in var(--dur-fast) var(--ease-out) both;
+}
+
+.auth-error.is-shake {
+  animation: auth-shake var(--dur-slow) var(--ease-spring);
+}
+
+.live-dot {
+  animation: live-pulse 1.8s ease-in-out infinite;
+}
+
+/* Pause decorative GPU animations during active screen streaming / theater playback */
+body.stream-active .live-dot,
+body.theater-active .live-dot {
+  animation-play-state: paused;
+}
+
+body.theater-active #voice-grid .avatar,
+body.theater-active #voice-grid .voice-card,
+body.theater-active #voice-grid .voice-card::before,
+body.theater-active #voice-grid .voice-card::after {
+  animation-play-state: paused !important;
+  transition: none !important;
+}
+
+.audio-rec-dot {
+  animation: rec-pulse 1.1s ease-in-out infinite;
+}
+
+/* Custom background opacity fades (compositor-only) */
+.voice-stage::before,
+.voice-stage::after,
+.chat-stage::before,
+.chat-stage::after {
+  transition: opacity var(--dur-med) var(--ease-out);
+}
+
+/* GPU-composited live mic meter (replaces width layout animation) */
+.self-mic-fill {
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(clamp(0, var(--speak-level, 0), 1));
+  transition: transform 60ms linear;
+}
+
+.self-mic-row.is-muted .self-mic-fill {
+  width: 100%;
+  transform: scaleX(0);
+}
+
+/* Organic voice activity response on speaking avatars (GPU transform only) */
+.avatar {
+  transition: transform var(--dur-fast) var(--ease-spring), opacity var(--dur-fast) var(--ease-out);
+}
+
+.avatar.speaking,
+.avatar.is-speaking,
+.voice-card.speaking .avatar,
+.voice-card.is-speaking .avatar {
+  transform: scale(calc(1 + clamp(0, var(--speak-level, 0.25), 1) * 0.045));
+}
+
+.members-sidebar .avatar.speaking,
+.members-sidebar .avatar.is-speaking {
+  transform: scale(calc(1 + clamp(0, var(--speak-level, 0.25), 1) * 0.03));
+}
+
+/* ---------------------------------------------------------------------------
+   3. Tactile Apple Spring Microinteractions (transform & opacity ONLY)
+   --------------------------------------------------------------------------- */
+.vc-btn,
+.btn,
+.btn-private-chat,
+.btn-load-older,
+.toast-action-btn,
+.theater-btn,
+.seg-btn,
+.icon-btn,
+.composer-btn,
+.composer-send,
+.modal-close,
+.pass-eye-btn,
+.msg-act-btn,
+.emoji-item,
+.msg-audio-play,
+.msg-audio-speed,
+.theme-preset-btn,
+.preset-card,
+.reaction-chip,
+.member-row,
+.member-row--clickable,
+.swatch,
+.grad-swatch,
+.avatar-preview-btn,
+.credits-ig-link,
+.credits-ig-icon,
+.credits-ig-arrow,
+.vc-chip--live,
+.voice-card-watch-hint,
+.voice-card-body--live {
+  transition: transform var(--dur-fast) var(--ease-spring), opacity var(--dur-fast) var(--ease-out);
+}
+
+.voice-card {
+  will-change: auto;
+  transition: transform var(--dur-med) var(--ease-spring), opacity var(--dur-fast) var(--ease-out);
+}
+
+.voice-controls-bar {
+  transition: transform var(--dur-med) var(--ease-spring), opacity var(--dur-med) var(--ease-out);
+}
+
+/* Apple macOS/iOS translucent toggle switch spring physics (GPU-only) */
+.toggle-row input[type="checkbox"],
+#screen-audio-toggle {
+  transition: transform var(--dur-fast) var(--ease-spring), opacity var(--dur-fast) var(--ease-out);
+}
+
+.toggle-row input[type="checkbox"]::after,
+#screen-audio-toggle::after {
+  transition: transform var(--dur-med) var(--ease-spring), opacity var(--dur-fast) var(--ease-out);
+}
+
+.msg-img {
+  transition: transform var(--dur-med) var(--ease-spring), opacity var(--dur-fast) var(--ease-out);
+}
+
+.avatar-camera-overlay,
+.msg-hover-time,
+.ns-controls {
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+/* Eliminate paint-heavy row/input/bar transitions during scrolling & typing */
+.msg-row,
+.msg-audio-bar,
+.composer,
+.field input[type="text"],
+.field input[type="password"],
+.field select,
+.preset-radio,
+.voice-card-preview-scrim {
+  transition: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  transition: transform var(--dur-fast) var(--ease-spring), opacity var(--dur-fast) var(--ease-out);
+}
+
+input[type="range"]::-moz-range-thumb {
+  transition: transform var(--dur-fast) var(--ease-spring), opacity var(--dur-fast) var(--ease-out);
+}
+
+/* Hover elevations strictly guarded by (hover: hover) so touch never sticks */
+@media (hover: hover) {
+  .vc-btn:hover:not(:disabled) {
+    transform: translateY(-1.5px) scale(1.03);
+  }
+
+  .main-area:has(#room-hub:not(.hidden)) #btn-top-settings:hover:not(:disabled) {
+    transform: scale(1.06);
+  }
+
+  .btn:hover:not(:disabled),
+  .btn-private-chat:hover:not(:disabled),
+  .btn-load-older:hover:not(:disabled),
+  .toast-action-btn:hover:not(:disabled),
+  .theater-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  #btn-hub-submit:hover:not(:disabled) {
+    transform: translateY(-1px) scale(1.005);
+  }
+
+  .voice-card:hover {
+    will-change: auto;
+    transform: translateY(-2px);
+  }
+
+  .voice-card--live:hover .voice-card-watch-hint {
+    transform: translateY(-1px) scale(1.03);
+    opacity: 1;
+  }
+
+  .theme-preset-btn:hover,
+  .preset-card:hover {
+    transform: translateY(-1px);
+  }
+
+  .reaction-chip:hover {
+    transform: translateY(-1px) scale(1.03);
+  }
+
+  .member-row--clickable:hover {
+    transform: translateX(2px);
+  }
+
+  .credits-ig-link:hover {
+    transform: translateY(-1px);
+  }
+
+  .credits-ig-link:hover .credits-ig-arrow {
+    opacity: 1;
+    transform: translate(1.5px, -1.5px);
+  }
+
+  .composer-send:hover:not(:disabled),
+  .msg-audio-play:hover:not(:disabled) {
+    transform: scale(1.06);
+  }
+
+  .msg-act-btn:hover {
+    transform: scale(1.08);
+  }
+
+  .emoji-item:hover {
+    transform: scale(1.14);
+  }
+
+  .swatch:hover,
+  .grad-swatch:hover {
+    transform: scale(1.1);
+  }
+
+  .avatar-preview-btn:hover {
+    transform: scale(1.03);
+  }
+
+  .msg-img:hover {
+    transform: scale(1.012);
+  }
+
+  /* Apple Control Center slider thumb expands smoothly on track or thumb hover */
+  input[type="range"]:hover::-webkit-slider-thumb,
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.16);
+  }
+
+  input[type="range"]:hover::-moz-range-thumb,
+  input[type="range"]::-moz-range-thumb:hover {
+    transform: scale(1.16);
+  }
+
+  .msg-row:hover .msg-actions,
+  .msg-row:focus-within .msg-actions {
+    transform-origin: top right;
+    animation: actions-pill-in var(--dur-fast) var(--ease-spring) both;
+  }
+}
+
+/* Neutralize legacy unguarded :hover transforms on pure-touch devices */
+@media (hover: none) {
+  .voice-card:hover,
+  .credits-ig-link:hover,
+  .swatch:hover,
+  .grad-swatch:hover,
+  .voice-card--live:hover .voice-card-watch-hint {
+    transform: none;
+    will-change: auto;
+  }
+
+  .credits-ig-link:hover .credits-ig-arrow {
+    transform: none;
+  }
+
+  input[type="range"]:hover::-webkit-slider-thumb,
+  input[type="range"]::-webkit-slider-thumb:hover,
+  input[type="range"]:hover::-moz-range-thumb,
+  input[type="range"]::-moz-range-thumb:hover {
+    transform: none;
+  }
+}
+
+/* Tactile press feedback on all pointers (mouse + touch) */
+.vc-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.94);
+}
+
+.toggle-row input[type="checkbox"]:active:not(:disabled),
+#screen-audio-toggle:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.btn:active:not(:disabled),
+.btn-private-chat:active:not(:disabled),
+.btn-load-older:active:not(:disabled),
+.toast-action-btn:active:not(:disabled),
+.theater-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.975);
+}
+
+#btn-hub-submit:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.seg-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.icon-btn:active:not(:disabled),
+.composer-btn:active:not(:disabled),
+.composer-send:active:not(:disabled),
+.modal-close:active:not(:disabled),
+.pass-eye-btn:active:not(:disabled),
+.msg-act-btn:active:not(:disabled),
+.emoji-item:active,
+.msg-audio-play:active:not(:disabled),
+.msg-audio-speed:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.theme-preset-btn:active,
+.preset-card:active {
+  transform: translateY(0) scale(0.975);
+}
+
+.reaction-chip:active {
+  transform: translateY(0) scale(0.94);
+}
+
+.member-row--clickable:active {
+  transform: scale(0.985);
+}
+
+.voice-card--live .voice-card-body--live:active {
+  transform: scale(0.985);
+}
+
+.vc-chip--live:active {
+  transform: scale(0.95);
+}
+
+.swatch:active,
+.grad-swatch:active {
+  transform: scale(0.93);
+}
+
+.avatar-preview-btn:active {
+  transform: scale(0.96);
+}
+
+.credits-ig-link:active {
+  transform: translateY(0) scale(0.97);
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.22);
+}
+
+input[type="range"]:active::-moz-range-thumb {
+  transform: scale(1.22);
+}
+
+/* ---------------------------------------------------------------------------
+   4. Screen Theater Fluid Reveal (Preserving .controls-visible / :focus-within
+      / @media (hover: hover) & Pointer-Events Ghost-Click Protection)
+   --------------------------------------------------------------------------- */
+.theater-topbar {
+  transform: translateY(-6px);
+  transition: opacity var(--dur-med) var(--ease-out), transform var(--dur-med) var(--ease-spring);
+}
+
+.self-preview-banner {
+  transform: translateX(-50%) translateY(-6px);
+  transition: opacity var(--dur-med) var(--ease-out), transform var(--dur-med) var(--ease-spring);
+}
+
+.theater-bottombar {
+  transform: translateY(6px);
+  transition: opacity var(--dur-med) var(--ease-out), transform var(--dur-med) var(--ease-spring);
+}
+
+.voice-stage.has-theater .voice-controls-bar {
+  transform: translateX(-50%) translateY(8px);
+  transition: opacity var(--dur-med) var(--ease-out), transform var(--dur-med) var(--ease-spring);
+}
+
+/* Keep hidden overlays + ALL descendants non-interactive */
+.voice-stage.has-theater .theater-topbar,
+.voice-stage.has-theater .theater-topbar *,
+.voice-stage.has-theater .theater-bottombar,
+.voice-stage.has-theater .theater-bottombar *,
+.voice-stage.has-theater .voice-controls-bar,
+.voice-stage.has-theater .voice-controls-bar *,
+.voice-stage.has-theater .self-preview-banner,
+.voice-stage.has-theater .self-preview-banner *,
+.screen-theater .theater-topbar,
+.screen-theater .theater-topbar *,
+.screen-theater .theater-bottombar,
+.screen-theater .theater-bottombar *,
+.screen-theater .self-preview-banner,
+.screen-theater .self-preview-banner * {
+  pointer-events: none;
+}
+
+/* Reveal on explicit .controls-visible or keyboard :focus-within */
+.voice-stage.has-theater:focus-within .theater-topbar,
+.voice-stage.has-theater:focus-within .theater-bottombar,
+.voice-stage.has-theater.controls-visible .theater-topbar,
+.voice-stage.has-theater.controls-visible .theater-bottombar,
+.screen-theater:fullscreen:focus-within .theater-topbar,
+.screen-theater:fullscreen:focus-within .theater-bottombar,
+.screen-theater:fullscreen.controls-visible .theater-topbar,
+.screen-theater:fullscreen.controls-visible .theater-bottombar,
+.screen-theater:-webkit-full-screen:focus-within .theater-topbar,
+.screen-theater:-webkit-full-screen:focus-within .theater-bottombar,
+.screen-theater:-webkit-full-screen.controls-visible .theater-topbar,
+.screen-theater:-webkit-full-screen.controls-visible .theater-bottombar,
+.screen-theater.is-theater-fullscreen:focus-within .theater-topbar,
+.screen-theater.is-theater-fullscreen:focus-within .theater-bottombar,
+.screen-theater.is-theater-fullscreen.controls-visible .theater-topbar,
+.screen-theater.is-theater-fullscreen.controls-visible .theater-bottombar {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.voice-stage.has-theater:focus-within .voice-controls-bar,
+.voice-stage.has-theater:focus-within .self-preview-banner,
+.voice-stage.has-theater.controls-visible .voice-controls-bar,
+.voice-stage.has-theater.controls-visible .self-preview-banner,
+.screen-theater:fullscreen:focus-within .self-preview-banner,
+.screen-theater:fullscreen.controls-visible .self-preview-banner,
+.screen-theater:-webkit-full-screen:focus-within .self-preview-banner,
+.screen-theater:-webkit-full-screen.controls-visible .self-preview-banner,
+.screen-theater.is-theater-fullscreen:focus-within .self-preview-banner,
+.screen-theater.is-theater-fullscreen.controls-visible .self-preview-banner {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
+.voice-stage.has-theater:focus-within .theater-topbar *,
+.voice-stage.has-theater:focus-within .theater-bottombar *,
+.voice-stage.has-theater:focus-within .voice-controls-bar *,
+.voice-stage.has-theater:focus-within .self-preview-banner *,
+.voice-stage.has-theater.controls-visible .theater-topbar *,
+.voice-stage.has-theater.controls-visible .theater-bottombar *,
+.voice-stage.has-theater.controls-visible .voice-controls-bar *,
+.voice-stage.has-theater.controls-visible .self-preview-banner *,
+.screen-theater:fullscreen:focus-within .theater-topbar *,
+.screen-theater:fullscreen:focus-within .theater-bottombar *,
+.screen-theater:fullscreen:focus-within .self-preview-banner *,
+.screen-theater:fullscreen.controls-visible .theater-topbar *,
+.screen-theater:fullscreen.controls-visible .theater-bottombar *,
+.screen-theater:fullscreen.controls-visible .self-preview-banner *,
+.screen-theater:-webkit-full-screen:focus-within .theater-topbar *,
+.screen-theater:-webkit-full-screen:focus-within .theater-bottombar *,
+.screen-theater:-webkit-full-screen:focus-within .self-preview-banner *,
+.screen-theater:-webkit-full-screen.controls-visible .theater-topbar *,
+.screen-theater:-webkit-full-screen.controls-visible .theater-bottombar *,
+.screen-theater:-webkit-full-screen.controls-visible .self-preview-banner *,
+.screen-theater.is-theater-fullscreen:focus-within .theater-topbar *,
+.screen-theater.is-theater-fullscreen:focus-within .theater-bottombar *,
+.screen-theater.is-theater-fullscreen:focus-within .self-preview-banner *,
+.screen-theater.is-theater-fullscreen.controls-visible .theater-topbar *,
+.screen-theater.is-theater-fullscreen.controls-visible .theater-bottombar *,
+.screen-theater.is-theater-fullscreen.controls-visible .self-preview-banner * {
+  pointer-events: auto;
+}
+
+/* Hover reveal strictly for windowed Theater on true hover-capable pointers;
+   in Fullscreen (100vw x 100vh), pointer is always inside the viewport so :hover
+   must NEVER pin controls permanently — pointermove/.controls-visible governs reveal. */
+@media (hover: hover) {
+  .voice-stage.has-theater:hover .screen-theater:not(:fullscreen):not(:-webkit-full-screen):not(.is-theater-fullscreen) .theater-topbar,
+  .voice-stage.has-theater:hover .screen-theater:not(:fullscreen):not(:-webkit-full-screen):not(.is-theater-fullscreen) .theater-bottombar {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .voice-stage.has-theater:hover .voice-controls-bar,
+  .voice-stage.has-theater:hover .screen-theater:not(:fullscreen):not(:-webkit-full-screen):not(.is-theater-fullscreen) .self-preview-banner {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+
+  .voice-stage.has-theater:hover .screen-theater:not(:fullscreen):not(:-webkit-full-screen):not(.is-theater-fullscreen) .theater-topbar *,
+  .voice-stage.has-theater:hover .screen-theater:not(:fullscreen):not(:-webkit-full-screen):not(.is-theater-fullscreen) .theater-bottombar *,
+  .voice-stage.has-theater:hover .voice-controls-bar *,
+  .voice-stage.has-theater:hover .screen-theater:not(:fullscreen):not(:-webkit-full-screen):not(.is-theater-fullscreen) .self-preview-banner * {
+    pointer-events: auto;
+  }
+
+  /* Explicitly neutralize base styles.css :fullscreen:hover rule when idle */
+  .screen-theater:fullscreen:not(.controls-visible):not(:focus-within):hover .theater-topbar,
+  .screen-theater:-webkit-full-screen:not(.controls-visible):not(:focus-within):hover .theater-topbar,
+  .screen-theater.is-theater-fullscreen:not(.controls-visible):not(:focus-within):hover .theater-topbar {
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+  }
+
+  .screen-theater:fullscreen:not(.controls-visible):not(:focus-within):hover .theater-bottombar,
+  .screen-theater:-webkit-full-screen:not(.controls-visible):not(:focus-within):hover .theater-bottombar,
+  .screen-theater.is-theater-fullscreen:not(.controls-visible):not(:focus-within):hover .theater-bottombar {
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+  }
+
+  .screen-theater:fullscreen:not(.controls-visible):not(:focus-within):hover .self-preview-banner,
+  .screen-theater:-webkit-full-screen:not(.controls-visible):not(:focus-within):hover .self-preview-banner,
+  .screen-theater.is-theater-fullscreen:not(.controls-visible):not(:focus-within):hover .self-preview-banner {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-6px);
+    pointer-events: none;
+  }
+
+  .screen-theater:fullscreen:not(.controls-visible):not(:focus-within):hover .theater-topbar *,
+  .screen-theater:fullscreen:not(.controls-visible):not(:focus-within):hover .theater-bottombar *,
+  .screen-theater:fullscreen:not(.controls-visible):not(:focus-within):hover .self-preview-banner *,
+  .screen-theater:-webkit-full-screen:not(.controls-visible):not(:focus-within):hover .theater-topbar *,
+  .screen-theater:-webkit-full-screen:not(.controls-visible):not(:focus-within):hover .theater-bottombar *,
+  .screen-theater:-webkit-full-screen:not(.controls-visible):not(:focus-within):hover .self-preview-banner *,
+  .screen-theater.is-theater-fullscreen:not(.controls-visible):not(:focus-within):hover .theater-topbar *,
+  .screen-theater.is-theater-fullscreen:not(.controls-visible):not(:focus-within):hover .theater-bottombar *,
+  .screen-theater.is-theater-fullscreen:not(.controls-visible):not(:focus-within):hover .self-preview-banner * {
+    pointer-events: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   5. Toast Container Positioning (Centered Cleanly Below Topbar — Zero Overlap)
+   --------------------------------------------------------------------------- */
+.toast-container {
+  top: calc(var(--topbar-h, 54px) + 14px);
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translateX(-50%);
+  align-items: center;
+  max-width: min(440px, calc(100vw - 32px));
+}
+
+.toast {
+  max-width: 100%;
+  animation: toast-island-in var(--dur-med) var(--ease-spring) both;
+}
+
+/* ---------------------------------------------------------------------------
+   6. Keyboard Accessibility (:focus-visible — WCAG 2.4.7 / 2.4.11)
+   --------------------------------------------------------------------------- */
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible,
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible,
+input[type="color"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.credits-ig-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.credits-ig-link:focus-visible .credits-ig-arrow {
+  opacity: 1;
+  transform: translate(1.5px, -1.5px);
+}
+
+/* Text inputs & selects already render a dedicated border + ring on :focus;
+   keep transparent outline so forced-colors/High Contrast still shows focus
+   without creating a double concentric ring on click */
+.field input[type="text"]:focus-visible,
+.field input[type="password"]:focus-visible,
+.field select:focus-visible,
+.advanced-fields input:focus-visible,
+.diag-id-pass-row input:focus-visible,
+.composer textarea:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 0;
+}
+
+.hub-name-field input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* Inset focus ring inside clipped / compact containers to prevent clipping */
+.seg-btn:focus-visible,
+.member-row--clickable:focus-visible,
+.voice-card-body--live:focus-visible,
+.msg-act-btn:focus-visible,
+.emoji-item:focus-visible,
+.pass-eye-btn:focus-visible,
+.settings-rail-btn:focus-visible,
+.topbar-tool-btn:focus-visible,
+.wb-tool-btn:focus-visible,
+.sb-instant:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* Reinforce 0px top-clipping + 0px body-occlusion contract on 1st chat message
+   (synchronized with @ui-architect #chat-messages padding-top: 18px & compact 26px pill) */
+.msg-row:hover,
+.msg-row:focus-within,
+.msg-row.is-actions-open {
+  z-index: 8;
+  content-visibility: visible;
+}
+
+.msg-row:first-child .msg-actions,
+.msg-row:first-of-type .msg-actions,
+.channel-welcome + .msg-row .msg-actions,
+:not(.msg-row) + .msg-row .msg-actions {
+  top: -12px;
+}
+
+/* ---------------------------------------------------------------------------
+   7. Responsive System (1280px, 1024px, 960px, 768px, 640px, 420px, 400px,
+      390x844, 360x740 — Strict 0px Horizontal Overflow)
+   --------------------------------------------------------------------------- */
+@media (max-width: 1280px) {
+  .chat-stage.is-sidechat {
+    flex: 0 0 332px;
+  }
+
+  .members-sidebar {
+    width: 232px;
+  }
+
+  .voice-grid-wrap {
+    padding: 22px 18px 16px;
+  }
+
+  .voice-grid {
+    gap: 14px;
+  }
+
+  .voice-controls-bar {
+    max-width: calc(100% - 24px);
+  }
+
+  .vc-btn {
+    height: 44px;
+    min-width: 44px;
+    padding: 0 11px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .vc-btn--wide {
+    padding: 0 15px;
+  }
+}
+
+@media (max-width: 1024px) {
+  html,
+  body,
+  #root,
+  .app-shell,
+  .main-area,
+  .stage-body,
+  .voice-stage {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .chat-stage.is-sidechat {
+    flex: 0 0 316px;
+  }
+
+  .members-sidebar {
+    display: none;
+  }
+
+  .members-sidebar:not(.mobile-open) {
+    display: none !important;
+    width: 0 !important;
+    flex: 0 0 0 !important;
+  }
+
+  .members-sidebar.mobile-open {
+    display: block;
+    position: fixed;
+    top: var(--topbar-h);
+    right: 0;
+    bottom: auto;
+    height: calc(var(--app-height, 100dvh) - var(--topbar-h));
+    z-index: 50;
+    animation: sheet-slide-left var(--dur-med) var(--ease-spring) both;
+  }
+}
+
+@media (max-width: 960px) {
+  .chat-stage.is-sidechat {
+    flex: 0 0 296px;
+  }
+
+  .voice-grid-wrap {
+    padding: 18px 16px 14px;
+  }
+
+  .voice-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 320px));
+    justify-content: center;
+    max-width: 720px;
+    gap: 12px;
+  }
+
+  .voice-card {
+    min-height: 204px;
+  }
+
+  .voice-controls-bar {
+    gap: 6px;
+    padding: 6px 8px;
+    max-width: calc(100% - 20px);
+  }
+
+  .vc-btn {
+    height: 44px;
+    min-width: 44px;
+    padding: 0 11px;
+    font-size: 13px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .vc-btn--wide {
+    padding: 0 14px;
+  }
+}
+
+/* FIX D1 [iterate #2]: Clear 2-row topbar directly at <= 820px; keep compact 1-row offset on Landing Hub */
+@media (max-width: 820px) {
+  .toast-container {
+    top: calc(max(var(--topbar-h, 54px), 96px) + 12px);
+  }
+
+  body:has(#room-hub:not(.hidden)) .toast-container {
+    top: calc(var(--topbar-h, 54px) + 10px);
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    padding: env(safe-area-inset-top, 0px) calc(10px + env(safe-area-inset-right, 0px)) 0 calc(10px + env(safe-area-inset-left, 0px));
+    gap: 6px;
+  }
+
+  .chat-stage.is-sidechat {
+    position: fixed;
+    top: var(--topbar-h);
+    left: 0;
+    right: 0;
+    bottom: auto;
+    height: calc(var(--app-height, 100dvh) - var(--topbar-h));
+    width: 100%;
+    max-width: 100%;
+    z-index: 45;
+    flex: none;
+    animation: modal-fade-in var(--dur-fast) var(--ease-out) both;
+  }
+
+  .members-sidebar.mobile-open {
+    display: block;
+    position: fixed;
+    top: var(--topbar-h);
+    left: 0;
+    right: 0;
+    bottom: auto;
+    height: calc(var(--app-height, 100dvh) - var(--topbar-h));
+    width: 100%;
+    max-width: 100%;
+    z-index: 50;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    -webkit-overflow-scrolling: touch;
+    animation: sheet-slide-left var(--dur-med) var(--ease-spring) both;
+  }
+
+  .voice-grid-wrap {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .voice-grid-wrap:has(#room-hub:not(.hidden)) {
+    padding-top: calc(64px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .composer-wrap {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .voice-controls-bar {
+    margin-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Dynamic-Island toast centered cleanly below 2-row topbar on mobile/compact viewports (zero overlap) */
+  .toast-container {
+    top: calc(max(var(--topbar-h, 54px), 96px) + 12px);
+    left: calc(12px + env(safe-area-inset-left, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: auto;
+    transform: none;
+    align-items: center;
+    max-width: none;
+  }
+
+  body:has(#room-hub:not(.hidden)) .toast-container {
+    top: calc(var(--topbar-h, 54px) + 10px);
+  }
+
+  .diag-summary,
+  .two-col,
+  .settings-utility-row {
+    grid-template-columns: 1fr;
+  }
+
+  .msg-row {
+    padding-left: 56px;
+    padding-right: 12px;
+  }
+
+  .msg-avatar {
+    left: 12px;
+  }
+}
+
+/* Mobile Settings Rail Collapse & Soundboard/Whiteboard Responsive Harmony (<= 720px) */
+@media (max-width: 720px) {
+  .settings-shell {
+    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  #settings-rail,
+  .settings-rail {
+    display: none;
+  }
+
+  /* Symmetrical mobile Soundboard framing (aligned 1:1 with soundboard.css — zero left clip) */
+  .sb-panel {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-width: none;
+    transform: none;
+    max-height: calc(var(--app-height, 100dvh) - var(--topbar-h, 54px) - 168px);
+  }
+
+  .sb-grid.is-myinstants {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* Keep Whiteboard floating tool island comfortably clear of the bottom call dock */
+  .wb-panel {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .wb-toolbar {
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 16px);
+  }
+}
+
+/* Mobile & Coarse-Pointer Ergonomics: 16px iOS anti-zoom, >= 40px tap targets, centered #chat-input */
+@media (max-width: 768px), (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  textarea,
+  select,
+  #chat-input,
+  #hub-name,
+  #hub-room-name,
+  #hub-room-password,
+  .hub-name-field input,
+  .field input[type="text"],
+  .field input[type="password"],
+  .field select,
+  .advanced-fields input,
+  .diag-id-pass-row input {
+    font-size: 16px;
+  }
+
+  .composer {
+    align-items: center;
+  }
+
+  .composer textarea,
+  #chat-input {
+    font-size: 16px;
+    line-height: 22px;
+    min-height: 40px;
+    height: 40px;
+    padding: 9px 6px;
+  }
+
+  .topbar .icon-btn,
+  .composer-btn,
+  .composer-send,
+  .msg-audio-play,
+  .modal-close,
+  .pass-eye-btn {
+    min-width: 40px;
+    min-height: 40px;
+    width: 40px;
+    height: 40px;
+    touch-action: manipulation;
+  }
+
+  .pass-input-wrap input {
+    padding-right: 46px !important;
+  }
+
+  .btn:not(.btn--xs),
+  .btn-private-chat {
+    min-height: 40px;
+    touch-action: manipulation;
+  }
+
+  .seg-btn {
+    min-height: 40px;
+    touch-action: manipulation;
+  }
+
+  .theme-preset-btn {
+    min-height: 54px;
+    touch-action: manipulation;
+  }
+
+  .member-row--clickable {
+    min-height: 48px;
+    touch-action: manipulation;
+  }
+
+  .credits-ig-link {
+    min-height: 40px;
+    padding: 7px 12px;
+    touch-action: manipulation;
+  }
+
+  .reaction-chip {
+    min-height: 32px;
+    padding: 4px 10px;
+    touch-action: manipulation;
+  }
+
+  .vc-btn,
+  .theater-btn,
+  .preset-card,
+  .swatch,
+  .grad-swatch,
+  .toggle-row,
+  .toggle-row input[type="checkbox"] {
+    touch-action: manipulation;
+  }
+
+  .emoji-popover {
+    bottom: 50px;
+    max-width: calc(100vw - 24px);
+  }
+
+  .msg-audio-bars {
+    height: auto;
+    min-height: 36px;
+    padding: 5px 0;
+    align-items: center;
+    touch-action: manipulation;
+  }
+
+  .msg-audio-speed {
+    min-height: 32px;
+    padding: 3px 9px;
+    touch-action: manipulation;
+  }
+}
+
+/* Touch devices: tap-to-open in-flow message actions (0px top clipping, zero sticky :hover) */
+@media (hover: none), (pointer: coarse) {
+  .msg-row:hover .msg-actions,
+  .msg-row:focus-within .msg-actions {
+    display: none;
+  }
+
+  .msg-row.is-actions-open .msg-actions {
+    display: flex;
+    opacity: 1;
+    pointer-events: auto;
+    position: static;
+    width: fit-content;
+    max-width: 100%;
+    flex-wrap: wrap;
+    margin: 2px 0 6px;
+    padding: 3px;
+    gap: 3px;
+    animation: drawer-drop-in var(--dur-fast) var(--ease-spring) both;
+  }
+
+  .msg-act-btn {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 4px 6px;
+    display: inline-grid;
+    place-items: center;
+    touch-action: manipulation;
+  }
+}
+
+/* Smartphone Layout (<= 640px: 390x844, 360x740 & Bottom-Sheet Modals) */
+@media (max-width: 640px) {
+  .main-area:has(#room-hub:not(.hidden)) .topbar {
+    padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 0 calc(12px + env(safe-area-inset-left, 0px));
+  }
+
+  .room-hub {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: auto;
+  }
+
+  .room-hub-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-inline: auto;
+    padding: 18px 16px;
+    gap: 14px;
+  }
+
+  .room-hub-brand > div:not(.brand-badge) {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .room-hub-brand .brand-badge {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .hub-profile-row {
+    padding: 9px 10px;
+    gap: 10px;
+  }
+
+  .voice-grid-wrap {
+    width: 100%;
+    padding: 12px 12px calc(96px + env(safe-area-inset-bottom, 0px));
+    justify-content: flex-start;
+  }
+
+  .voice-grid-wrap:has(#room-hub:not(.hidden)) {
+    width: 100%;
+    align-items: center;
+    padding: calc(64px + env(safe-area-inset-top, 0px)) 12px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .voice-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    max-width: 460px;
+  }
+
+  .voice-card {
+    min-height: 192px;
+  }
+
+  .voice-card--camera,
+  .voice-card--live {
+    min-height: 212px;
+  }
+
+  .voice-card-cam-pip {
+    width: 74px;
+    height: 50px;
+  }
+
+  .voice-controls-bar {
+    gap: 5px;
+    padding: 5px 7px;
+    max-width: calc(100vw - 16px);
+    margin-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .vc-divider {
+    height: 22px;
+    margin: 0 1px;
+  }
+
+  .vc-btn {
+    height: 42px;
+    min-width: 42px;
+    padding: 0 9px;
+    font-size: 12px;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .vc-btn--wide {
+    padding: 0 11px;
+  }
+
+  .vc-label-full {
+    display: none;
+  }
+
+  .vc-label-short {
+    display: inline;
+  }
+
+  /* Apple iOS Bottom-Sheet Modals */
+  .modal-backdrop {
+    align-items: end;
+    justify-items: stretch;
+    padding: max(12px, env(safe-area-inset-top, 0px)) 0 0 0;
+  }
+
+  #modal-lightbox.modal-backdrop {
+    align-items: center;
+    justify-items: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop .modal {
+    width: 100%;
+    max-width: 100%;
+    border-top-left-radius: var(--r-sheet, 22px);
+    border-top-right-radius: var(--r-sheet, 22px);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    max-height: min(92dvh, calc(var(--app-height, 100dvh) - 12px - env(safe-area-inset-top, 0px)));
+    animation: modal-sheet-up var(--dur-med) var(--ease-spring) both;
+  }
+
+  .modal-backdrop:not(#modal-lightbox) .modal {
+    position: relative;
+  }
+
+  /* Subtle Apple iOS Bottom-Sheet Grabber Pill (absolute over .modal-head — zero two-tone band) */
+  .modal-backdrop:not(#modal-lightbox) .modal::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    margin: 0;
+    background: var(--glass-border-strong);
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  .modal-head {
+    padding: 12px 16px 12px;
+  }
+
+  .modal-backdrop:not(#modal-lightbox) .modal-head {
+    padding-top: 22px;
+  }
+
+  .modal-body {
+    padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  #modal-settings .modal-body {
+    padding: 12px 14px 16px;
+  }
+
+  #modal-settings .modal-actions {
+    margin: 0;
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  #settings-sec-profile,
+  #settings-sec-audio,
+  .theme-card,
+  .credits-card {
+    padding: 12px;
+  }
+
+  /* Symmetrical 2x4 Theme Grid on Mobile */
+  #theme-preset-grid,
+  .theme-preset-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .seg-group--four .seg-btn {
+    padding: 6px 4px;
+    font-size: 11px;
+  }
+
+  .diag-summary,
+  .two-col,
+  .settings-utility-row,
+  .theme-color-grid,
+  .bg-fx-sliders {
+    grid-template-columns: 1fr;
+  }
+
+  .diag-id-pass-row {
+    flex-wrap: wrap;
+  }
+
+  .diag-id-pass-row input {
+    flex: 1 1 160px;
+  }
+
+  .msg-audio-card {
+    max-width: 100%;
+  }
+
+  /* Screen Theater Mobile Refinements */
+  .theater-topbar {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: 10px 10px 18px;
+    gap: 6px;
+  }
+
+  .theater-streamer-group {
+    flex: 1 1 200px;
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .theater-streamer {
+    padding: 5px 10px;
+    max-width: 100%;
+  }
+
+  .theater-stats {
+    font-size: 10.5px;
+    padding: 4px 8px;
+    max-width: 100%;
+  }
+
+  .theater-top-actions {
+    margin-left: auto;
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
+
+  .self-preview-banner {
+    max-width: calc(100% - 20px);
+    font-size: 11.5px;
+    gap: 8px;
+    padding: 5px 10px;
+  }
+
+  .theater-bottombar {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .theater-audio-ctrl input[type="range"] {
+    width: 68px;
+  }
+
+  .theater-btn {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+
+  .voice-stage.has-theater .voice-controls-bar {
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Compact Smartphones (<= 420px: iPhone 390x844 & Android 360x740) */
+@media (max-width: 420px) {
+  .composer-wrap {
+    padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .composer {
+    padding: 5px 6px;
+    gap: 3px;
+  }
+
+  .emoji-popover {
+    right: -44px;
+    width: min(244px, calc(100vw - 24px));
+  }
+
+  .audio-record-bar {
+    gap: 6px;
+    padding: 6px 8px;
+    min-height: 44px;
+  }
+
+  .audio-rec-left {
+    gap: 6px;
+  }
+
+  .audio-rec-timer {
+    font-size: 12.5px;
+    min-width: 34px;
+  }
+
+  .audio-rec-wave {
+    gap: 2px;
+  }
+
+  .audio-rec-wave span:nth-child(n+6) {
+    display: none;
+  }
+
+  .audio-rec-actions {
+    gap: 4px;
+  }
+
+  .audio-rec-actions .btn {
+    padding: 6px 10px;
+    font-size: 12px;
+    min-height: 40px;
+    white-space: nowrap;
+  }
+
+  .msg-audio-bar {
+    min-width: 2px;
+  }
+
+  .theater-bottombar {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .theater-audio-ctrl {
+    padding: 3px 8px 3px 4px;
+    gap: 4px;
+  }
+
+  .theater-audio-ctrl input[type="range"] {
+    width: 52px;
+  }
+
+  .theater-right-ctrls {
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .theater-btn {
+    padding: 5px 8px;
+  }
+
+  .theme-card-head {
+    flex-wrap: wrap;
+  }
+}
+
+/* Narrow Smartphones (<= 400px: 390x844 & 360x740 Zero-Overflow Guarantee) */
+@media (max-width: 400px) {
+  .room-hub {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: auto;
+  }
+
+  .voice-grid-wrap:has(#room-hub:not(.hidden)) {
+    width: 100%;
+    align-items: center;
+    padding: calc(60px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .room-hub-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-inline: auto;
+    padding: 16px 14px;
+    gap: 12px;
+  }
+
+  .avatar--picker-sm {
+    width: 46px;
+    height: 46px;
+    font-size: 16px;
+  }
+
+  .voice-controls-bar {
+    gap: 4px;
+    padding: 5px 6px;
+    max-width: calc(100vw - 12px);
+  }
+
+  .vc-btn {
+    height: 40px;
+    min-width: 40px;
+    padding: 0 8px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+
+  .vc-btn--wide {
+    padding: 0 9px;
+  }
+
+  .theme-preset-btn {
+    padding: 7px 8px;
+    gap: 6px;
+    font-size: 11.5px;
+  }
+
+  .msg-row {
+    padding-left: 50px;
+    padding-right: 10px;
+  }
+
+  .msg-avatar {
+    left: 10px;
+  }
+
+  .msg-file-top {
+    flex-wrap: wrap;
+  }
+
+  .credits-row {
+    gap: 8px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   8. Performance Mode, Hidden Window & OS Reduced Motion Governance
+   --------------------------------------------------------------------------- */
+:root[data-perf-mode="low"] *,
+:root[data-perf-mode="low"] *::before,
+:root[data-perf-mode="low"] *::after,
+body.perf-mode *,
+body.perf-mode *::before,
+body.perf-mode *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+:root[data-perf-mode="low"] .live-dot,
+:root[data-perf-mode="low"] .audio-rec-dot,
+body.perf-mode .live-dot,
+body.perf-mode .audio-rec-dot {
+  animation: none !important;
+}
+
+/* Disable decorative hover/active/speaking motion in perf-mode while preserving translateX(-50%), .is-local-cam & .self-mic-fill */
+:root[data-perf-mode="low"] .theater-topbar,
+:root[data-perf-mode="low"] .theater-bottombar,
+body.perf-mode .theater-topbar,
+body.perf-mode .theater-bottombar {
+  transform: none;
+}
+
+:root[data-perf-mode="low"] .self-preview-banner,
+:root[data-perf-mode="low"] .voice-stage.has-theater .voice-controls-bar,
+body.perf-mode .self-preview-banner,
+body.perf-mode .voice-stage.has-theater .voice-controls-bar {
+  transform: translateX(-50%);
+}
+
+:root[data-perf-mode="low"] .voice-card:hover,
+:root[data-perf-mode="low"] .vc-btn:hover,
+:root[data-perf-mode="low"] .vc-btn:active,
+:root[data-perf-mode="low"] .btn:hover,
+:root[data-perf-mode="low"] .btn:active,
+:root[data-perf-mode="low"] .seg-btn:active,
+:root[data-perf-mode="low"] .icon-btn:active,
+:root[data-perf-mode="low"] #btn-top-settings:hover,
+:root[data-perf-mode="low"] .toggle-row input[type="checkbox"]:active,
+:root[data-perf-mode="low"] .theme-preset-btn:hover,
+:root[data-perf-mode="low"] .theme-preset-btn:active,
+:root[data-perf-mode="low"] .preset-card:hover,
+:root[data-perf-mode="low"] .preset-card:active,
+:root[data-perf-mode="low"] .reaction-chip:hover,
+:root[data-perf-mode="low"] .reaction-chip:active,
+:root[data-perf-mode="low"] .member-row--clickable:hover,
+:root[data-perf-mode="low"] .member-row--clickable:active,
+:root[data-perf-mode="low"] .credits-ig-link:hover,
+:root[data-perf-mode="low"] .credits-ig-link:active,
+:root[data-perf-mode="low"] .avatar.speaking,
+:root[data-perf-mode="low"] .avatar.is-speaking,
+:root[data-perf-mode="low"] .voice-card.speaking .avatar,
+:root[data-perf-mode="low"] .voice-card.is-speaking .avatar,
+body.perf-mode .voice-card:hover,
+body.perf-mode .vc-btn:hover,
+body.perf-mode .vc-btn:active,
+body.perf-mode .btn:hover,
+body.perf-mode .btn:active,
+body.perf-mode .seg-btn:active,
+body.perf-mode .icon-btn:active,
+body.perf-mode #btn-top-settings:hover,
+body.perf-mode .toggle-row input[type="checkbox"]:active,
+body.perf-mode .theme-preset-btn:hover,
+body.perf-mode .theme-preset-btn:active,
+body.perf-mode .preset-card:hover,
+body.perf-mode .preset-card:active,
+body.perf-mode .reaction-chip:hover,
+body.perf-mode .reaction-chip:active,
+body.perf-mode .member-row--clickable:hover,
+body.perf-mode .member-row--clickable:active,
+body.perf-mode .credits-ig-link:hover,
+body.perf-mode .credits-ig-link:active,
+body.perf-mode .avatar.speaking,
+body.perf-mode .avatar.is-speaking,
+body.perf-mode .voice-card.speaking .avatar,
+body.perf-mode .voice-card.is-speaking .avatar {
+  transform: none !important;
+  will-change: auto !important;
+}
+
+/* Pause ALL animations & transitions when window/tab is minimized or hidden */
+:root[data-window-hidden="1"] *,
+:root[data-window-hidden="1"] *::before,
+:root[data-window-hidden="1"] *::after,
+.is-tab-hidden *,
+.is-tab-hidden *::before,
+.is-tab-hidden *::after {
+  animation-play-state: paused !important;
+  transition: none !important;
+}
+
+/* Accessibility: strictly honor OS prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .live-dot,
+  .audio-rec-dot {
+    animation: none !important;
+  }
+
+  .theater-topbar,
+  .theater-bottombar {
+    transform: none;
+  }
+
+  .self-preview-banner,
+  .voice-stage.has-theater .voice-controls-bar {
+    transform: translateX(-50%);
+  }
+
+  .voice-card:hover,
+  .vc-btn:hover,
+  .vc-btn:active,
+  .btn:hover,
+  .btn:active,
+  .seg-btn:active,
+  .icon-btn:active,
+  #btn-top-settings:hover,
+  .toggle-row input[type="checkbox"]:active,
+  .theme-preset-btn:hover,
+  .theme-preset-btn:active,
+  .preset-card:hover,
+  .preset-card:active,
+  .reaction-chip:hover,
+  .reaction-chip:active,
+  .member-row--clickable:hover,
+  .member-row--clickable:active,
+  .credits-ig-link:hover,
+  .credits-ig-link:active,
+  .msg-img:hover,
+  .avatar.speaking,
+  .avatar.is-speaking,
+  .voice-card.speaking .avatar,
+  .voice-card.is-speaking .avatar {
+    transform: none;
+  }
+
+  input[type="range"]:hover::-webkit-slider-thumb,
+  input[type="range"]:active::-webkit-slider-thumb,
+  input[type="range"]:hover::-moz-range-thumb,
+  input[type="range"]:active::-moz-range-thumb {
+    transform: none;
+  }
+}

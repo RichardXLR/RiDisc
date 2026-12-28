@@ -1,0 +1,21 @@
+[package]
+name = "ridisc-wasm"
+version = "2.1.0"
+edition = "2021"
+license = "MIT"
+description = "Ultralight zero-dependency Rust->WebAssembly real-time audio DSP kernel for RiDisc Web"
+
+[workspace]
+
+[lib]
+name = "ridisc_dsp"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -1,0 +1,188 @@
+/* ===========================================================================
+   RiDisc Liquid Glass v3 — Quiet Editorial Credits & Creator Portrait
+   Owned exclusively by @glass
+   Scope:
+   - Discreet typographic credits footer (#hub-credits, #settings-credits)
+   - Full-color photographic creator portrait (.credits-portrait-link / -img)
+   - Zero spinning beams, zero optical sheens, zero neon speaking halos/ripples
+   - Compact single-line guarantee on narrow mobile viewports (<= 400px)
+   =========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   1. Quiet Editorial Credits Surfaces (#hub-credits & #settings-credits)
+   --------------------------------------------------------------------------- */
+#hub-credits {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-top: 4px;
+  padding: 14px 2px 0;
+  gap: 8px;
+  border: 0;
+  border-top: 1px solid var(--glass-border, rgba(255, 255, 255, 0.085));
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#settings-credits {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 18px 0 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.credits-name,
+.hub-credits-author strong {
+  color: var(--text);
+  text-shadow: none;
+}
+
+/* ---------------------------------------------------------------------------
+   2. Creator Full-Color Portrait Cluster Next to @richard.ittou
+   --------------------------------------------------------------------------- */
+.credits-ig-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.credits-portrait-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  flex-shrink: 0;
+  text-decoration: none;
+  background: transparent;
+  border: 1px solid var(--glass-border-strong, rgba(255, 255, 255, 0.14));
+  box-shadow: none;
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms ease;
+}
+
+.credits-portrait-link--compact {
+  width: 26px;
+  height: 26px;
+}
+
+:root[data-theme-tone="light"] .credits-portrait-link {
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+/* Strictly preserve 100% original photographic color at all times */
+.credits-portrait-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 22%;
+  filter: none !important;
+  -webkit-filter: none !important;
+  opacity: 1 !important;
+  mix-blend-mode: normal !important;
+  pointer-events: none;
+}
+
+.credits-portrait-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .credits-portrait-link:hover {
+    transform: scale(1.05);
+    border-color: var(--accent-border);
+  }
+
+  .credits-portrait-link:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Discreet typographic @richard.ittou handle (zero heavy pill box) */
+.credits-ig-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  box-shadow: none;
+  transition:
+    color 140ms ease,
+    background 140ms ease;
+}
+
+.credits-ig-link:hover,
+.credits-ig-link:focus-visible {
+  color: var(--text);
+  background: var(--hover-fill);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.credits-ig-icon {
+  opacity: 0.78;
+  transition: opacity 140ms ease;
+}
+
+.credits-ig-link:hover .credits-ig-icon,
+.credits-ig-link:focus-visible .credits-ig-icon {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------------------
+   3. Mobile Compact Single-Line Guarantee (<= 400px: 360x740 & 390x844)
+   --------------------------------------------------------------------------- */
+@media (max-width: 400px) {
+  #hub-credits {
+    padding: 12px 0 0;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+
+  #hub-credits .hub-credits-author {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  #hub-credits .credits-ig-cluster {
+    gap: 5px;
+  }
+
+  #hub-credits .credits-portrait-link--compact {
+    width: 24px;
+    height: 24px;
+  }
+
+  #settings-credits .credits-portrait-link {
+    width: 30px;
+    height: 30px;
+  }
+
+  #hub-credits .credits-ig-link--compact {
+    min-height: 28px;
+    padding: 3px 6px;
+    font-size: 11px;
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .credits-portrait-link:hover,
+  .credits-portrait-link:active {
+    transform: none !important;
+  }
+}

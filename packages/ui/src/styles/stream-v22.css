@@ -1,0 +1,175 @@
+/* RiDisc v2.2 — Native GPU Zero-Copy Streaming Modal & Controls (Liquid Glass Minimalist)
+ * Modular stylesheet (leaves base packages/ui/src/styles.css 100% byte-for-byte untouched). */
+
+#modal-screen .modal:has(#screen-desktop-tuning:not(.hidden)) {
+  max-width: 564px;
+  width: min(94vw, 564px);
+}
+
+#modal-screen .modal-head {
+  padding: 14px 20px 12px;
+}
+
+#modal-screen .modal-body {
+  padding: 14px 20px 16px;
+  gap: 12px;
+}
+
+#modal-screen #screen-desktop-tuning {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  margin-top: 10px;
+}
+
+#modal-screen #screen-desktop-tuning.hidden {
+  display: none;
+}
+
+#modal-screen .screen-tuning-row {
+  gap: 5px;
+  min-width: 0;
+}
+
+#modal-screen .screen-tuning-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: var(--text-muted);
+}
+
+#modal-screen .seg-group {
+  width: 100%;
+  min-width: 0;
+}
+
+.seg-group--four {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+}
+
+#modal-screen .seg-btn {
+  padding: 6px 6px;
+  font-size: 11.5px;
+  font-weight: 560;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.screen-v22-gpu-strip {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  box-shadow: inset 0 1px 0 var(--glass-rim-inner, rgba(255, 255, 255, 0.06));
+  min-width: 0;
+}
+
+.screen-v22-gpu-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #2eb86b;
+  box-shadow: none;
+  flex-shrink: 0;
+}
+
+.screen-v22-codec-status {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--text-secondary, rgba(255, 255, 255, 0.72));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.screen-v22-toggles {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  margin-top: 0;
+  border-radius: 12px;
+  background: var(--control-bg, rgba(255, 255, 255, 0.035));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.09));
+  box-shadow: inset 0 1px 0 var(--glass-rim-inner, rgba(255, 255, 255, 0.06));
+  overflow: hidden;
+}
+
+.screen-v22-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--text, #f4f6fb);
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.screen-v22-toggle-row + .screen-v22-toggle-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.065);
+}
+
+.screen-v22-toggle-row:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.screen-v22-toggle-copy {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.screen-v22-toggle-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.2px;
+  font-weight: 540;
+  color: var(--text, #f4f6fb);
+}
+
+.screen-v22-toggle-hint {
+  font-size: 11px;
+  color: var(--text-muted, rgba(255, 255, 255, 0.52));
+}
+
+.screen-v22-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9.8px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  background: var(--accent-soft, rgba(0, 113, 227, 0.14));
+  color: var(--accent-text, #47a3ff);
+  border: 1px solid var(--accent-border, rgba(0, 113, 227, 0.34));
+}
+
+#modal-screen .preset-grid[data-preset-count='4'] {
+  gap: 8px;
+}
+
+#modal-screen .preset-card {
+  padding: 10px 12px;
+}
+
+@media (max-width: 560px) {
+  #modal-screen #screen-desktop-tuning {
+    grid-template-columns: 1fr;
+  }
+  .screen-v22-codec-status {
+    white-space: normal;
+  }
+}

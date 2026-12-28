@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="RiDisc — Chat, sala de voz e transmissão de tela 120fps em tempo real rodando 100% na Vercel via WebRTC P2P." />
+  <title>RiDisc</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Main Stage -->
+    <main class="main-area">
+      <!-- Minimal Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left"></div>
+
+        <div class="topbar-right">
+          <button id="btn-room-copy-pass" class="icon-btn hidden" title="Copiar senha da sala" aria-label="Copiar senha da sala">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="7.5" cy="15.5" r="5.5"/>
+              <path d="m21 2-9.6 9.6"/>
+              <path d="m15.5 7.5 3 3L22 7l-3-3"/>
+            </svg>
+          </button>
+          <button id="btn-switch-room" class="icon-btn hidden" title="Sair / trocar de sala" aria-label="Trocar de sala">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </button>
+          <button id="btn-top-settings" class="icon-btn" title="Configurações de áudio e perfil" aria-label="Configurações">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+            </svg>
+          </button>
+          <button id="btn-toggle-members" class="icon-btn active" title="Mostrar/ocultar membros e Chat Privado" aria-label="Membros">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <span id="members-dm-badge" class="icon-badge hidden">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Split (Main Voice/Screen Stage + Optional Side Chat & Members) -->
+      <div class="stage-body">
+        <!-- VOICE & SCREEN SHARE STAGE -->
+        <section id="voice-stage" class="voice-stage" aria-label="Sala de voz e transmissão de tela">
+          <!-- Screen Share Spotlight Theater (100% Stage Coverage) -->
+          <div id="screen-theater" class="screen-theater hidden">
+            <div class="theater-topbar">
+              <div class="theater-streamer">
+                <span class="live-badge"><span class="live-dot"></span>AO VIVO</span>
+                <span id="theater-streamer-name" class="theater-name">Transmitindo tela</span>
+              </div>
+              <div id="theater-switcher" class="theater-switcher"></div>
+              <div class="theater-top-actions">
+                <button id="btn-theater-close" class="theater-btn" title="Minimizar visualização da tela">
+                  Minimizar
+                </button>
+              </div>
+            </div>
+
+            <div class="theater-video-wrap">
+              <video id="screen-video" autoplay playsinline></video>
+              <div id="self-preview-banner" class="self-preview-banner hidden">
+                <span>Você está transmitindo sua tela para a sala</span>
+                <button id="btn-stop-from-theater" class="btn btn--sm btn--danger">Parar transmissão</button>
+              </div>
+            </div>
+
+            <div class="theater-bottombar">
+              <div class="theater-audio-ctrl">
+                <button id="btn-stream-mute" class="icon-btn" title="Silenciar áudio da transmissão" aria-label="Silenciar transmissão">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                  </svg>
+                </button>
+                <input id="stream-volume" type="range" min="0" max="100" value="100" aria-label="Volume da transmissão" />
+              </div>
+              <div class="theater-right-ctrls">
+                <button id="btn-stream-fit" class="theater-btn" title="Alternar entre ajustar e preencher toda a tela">Preencher</button>
+                <button id="btn-stream-pip" class="theater-btn" title="Picture-in-Picture">PiP</button>
+                <button id="btn-stream-fullscreen" class="theater-btn" title="Tela cheia">Tela cheia</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Voice Participant Grid & Direct Room Hub -->
+          <div id="voice-grid-wrap" class="voice-grid-wrap">
+            <!-- Direct-Entry RiDisc Room Hub (Create with password / Join with password) -->
+            <div id="room-hub" class="room-hub">
+              <div class="room-hub-card">
+                <div class="room-hub-brand">
+                  <div class="brand-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                      <path d="M12 3a9 9 0 0 0-9 9v4a3 3 0 0 0 3 3h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5.2A7 7 0 0 1 18.8 11H16a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2a3 3 0 0 0 3-3v-4a9 9 0 0 0-9-9Z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <h2 class="room-hub-title">RiDisc</h2>
+                    <p class="room-hub-sub">Crie uma sala com senha ou conecte-se usando a senha de uma sala</p>
+                  </div>
+                </div>
+
+                <!-- Quick Profile Bar (always editable & auto-saved) -->
+                <div class="hub-profile-row">
+                  <button type="button" id="hub-avatar-btn" class="avatar-preview-btn avatar-preview-btn--sm" title="Alterar foto de perfil" aria-label="Alterar foto de perfil">
+                    <div id="hub-avatar-preview" class="avatar avatar--picker-sm"></div>
+                    <span class="avatar-camera-overlay" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/>
+                        <circle cx="12" cy="13" r="4"/>
+                      </svg>
+                    </span>
+                  </button>
+                  <input id="hub-avatar-input" type="file" accept="image/*" class="hidden" />
+                  <label class="hub-name-field">
+                    <span>Seu apelido</span>
+                    <input id="hub-name" type="text" maxlength="16" placeholder="Seu nome (até 16 letras)..." autocomplete="off" />
+                  </label>
+                </div>
+
+                <!-- Create / Join Mode Switcher -->
+                <div id="hub-mode-tabs" class="seg-group" role="tablist" aria-label="Modo de sala">
+                  <button type="button" class="seg-btn active" data-hub-mode="create" role="tab" aria-selected="true">Criar Sala</button>
+                  <button type="button" class="seg-btn" data-hub-mode="join" role="tab" aria-selected="false">Entrar na Sala</button>
+                </div>
+
+                <form id="hub-room-form" class="room-hub-form" novalidate>
+                  <label id="hub-room-name-wrap" class="field">
+                    <span>Nome da sala <em class="field-opt">(opcional)</em></span>
+                    <input id="hub-room-name" type="text" maxlength="36" placeholder="Ex: Call da galera, Jogos..." autocomplete="off" />
+                  </label>
+
+                  <label class="field">
+                    <span id="hub-pass-label">Crie uma senha para a sala</span>
+                    <div class="pass-input-wrap">
+                      <input id="hub-room-password" type="password" maxlength="80" required placeholder="Digite a senha que os amigos vão usar..." autocomplete="off" />
+                      <button type="button" id="btn-toggle-hub-pass" class="pass-eye-btn" title="Mostrar ou ocultar senha" aria-label="Mostrar senha">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                          <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </label>
+
+                  <div id="hub-error" class="auth-error hidden" role="alert"></div>
+
+                  <button type="submit" id="btn-hub-submit" class="btn btn--primary btn--full">Criar e Entrar na Sala</button>
+                </form>
+              </div>
+            </div>
+
+            <div id="voice-empty-prompt" class="voice-empty hidden">
+              <div class="voice-empty-icon">
+                <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+              </div>
+              <h2 id="voice-empty-title">Chamada de Voz</h2>
+              <p>Áudio Opus HD em tempo real e transmissão de tela até 120fps diretamente P2P entre os participantes.</p>
+              <button id="btn-join-voice-cta" class="btn btn--success">Entrar na Chamada</button>
+            </div>
+
+            <div id="voice-grid" class="voice-grid"></div>
+          </div>
+
+          <!-- Studio Bottom Voice Controls Dock -->
+          <div id="voice-controls-bar" class="voice-controls-bar hidden">
+            <button id="btn-vc-mute" class="vc-btn" title="Microfone (Alt+M)" aria-label="Microfone">
+              <svg class="ico-mic" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>
+              </svg>
+              <svg class="ico-mic-off hidden" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="2" y1="2" x2="22" y2="22"/>
+                <path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2M5 10v2a7 7 0 0 0 12 5M15 9.34V5a3 3 0 0 0-5.68-1.33M9 9v3a3 3 0 0 0 5.12 2.12M12 19v3"/>
+              </svg>
+            </button>
+
+            <button id="btn-vc-deafen" class="vc-btn" title="Ensurdecer (Alt+D)" aria-label="Ensurdecer">
+              <svg class="ico-headset" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3ZM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/>
+              </svg>
+              <svg class="ico-headset-off hidden" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="2" y1="2" x2="22" y2="22"/>
+                <path d="M3 18v-6a9 9 0 0 1 14.5-7.1M21 12v6a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/>
+              </svg>
+            </button>
+
+            <button id="btn-vc-screen" class="vc-btn vc-btn--wide" title="Transmitir sua tela ou janela em tempo real (até 120fps)">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <path d="M8 21h8M12 17v4M12 7v6M9.5 9.5 12 7l2.5 2.5"/>
+              </svg>
+              <span id="vc-screen-label">Transmitir Tela</span>
+            </button>
+
+            <button id="btn-vc-sidechat" class="vc-btn vc-btn--chat" title="Abrir/fechar chat #geral" aria-label="Chat geral">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>
+              </svg>
+              <span id="chat-unread-badge" class="vc-badge hidden">0</span>
+            </button>
+
+            <span class="vc-divider" aria-hidden="true"></span>
+
+            <button id="btn-vc-leave" class="vc-btn vc-btn--danger" title="Sair da sala de voz" aria-label="Sair da sala de voz">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/>
+                <line x1="23" y1="1" x2="1" y2="23"/>
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- TEXT CHAT PANEL (Side Drawer) -->
+        <section id="chat-stage" class="chat-stage is-sidechat hidden" aria-label="Chat de texto">
+          <div id="chat-drop-overlay" class="chat-drop-overlay hidden" aria-hidden="true">
+            <div class="chat-drop-box">
+              <strong id="chat-drop-title">Solte para enviar no #geral</strong>
+              <span>Qualquer arquivo até 4 GB · Envio P2P ultra rápido</span>
+            </div>
+          </div>
+          <div class="sidechat-header">
+            <div id="sidechat-title-wrap" class="sidechat-title">
+              <button type="button" id="btn-chat-back-geral" class="icon-btn icon-btn--xs hidden" title="Voltar para #geral" aria-label="Voltar para #geral">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"/>
+                </svg>
+              </button>
+              <span id="sidechat-hash" class="sidechat-hash">#</span>
+              <div id="sidechat-dm-avatar" class="avatar avatar--xs hidden"></div>
+              <span id="sidechat-title-text" class="sidechat-title-text">geral</span>
+              <span id="sidechat-dm-badge" class="sidechat-dm-pill hidden">Privado</span>
+            </div>
+            <button id="btn-close-sidechat" class="icon-btn icon-btn--xs" title="Fechar chat" aria-label="Fechar chat">&times;</button>
+          </div>
+
+          <div id="chat-messages" class="chat-messages" role="log" aria-live="polite"></div>
+
+          <div id="typing-bar" class="typing-bar"></div>
+
+          <div class="composer-wrap">
+            <div id="reply-banner" class="reply-banner hidden">
+              <span>Respondendo a <strong id="reply-author"></strong>: <em id="reply-snippet"></em></span>
+              <button id="btn-cancel-reply" class="icon-btn icon-btn--xs" title="Cancelar resposta">&times;</button>
+            </div>
+
+            <div id="image-preview-bar" class="image-preview-bar hidden">
+              <img id="image-preview-thumb" alt="Prévia da imagem" />
+              <span>Imagem pronta para enviar</span>
+              <button id="btn-cancel-image" class="icon-btn icon-btn--xs" title="Remover imagem">&times;</button>
+            </div>
+
+            <div id="file-preview-bar" class="file-preview-bar hidden">
+              <span id="file-preview-ext" class="file-ext-badge">ARQ</span>
+              <div class="file-preview-info">
+                <strong id="file-preview-name">arquivo</strong>
+                <span id="file-preview-size">0 B · P2P direto</span>
+              </div>
+              <button id="btn-cancel-file" class="icon-btn icon-btn--xs" title="Remover arquivo">&times;</button>
+            </div>
+
+            <!-- Voice Message Live Recorder Bar -->
+            <div id="audio-record-bar" class="audio-record-bar hidden">
+              <div class="audio-rec-left">
+                <span class="audio-rec-dot" aria-hidden="true"></span>
+                <span id="audio-rec-timer" class="audio-rec-timer">0:00</span>
+                <div id="audio-rec-wave" class="audio-rec-wave" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+              <div class="audio-rec-actions">
+                <button type="button" id="btn-cancel-record" class="btn btn--ghost btn--sm" title="Cancelar gravação">Cancelar</button>
+                <button type="button" id="btn-send-record" class="btn btn--success btn--sm" title="Enviar áudio">Enviar</button>
+              </div>
+            </div>
+
+            <div id="composer-bar" class="composer">
+              <input id="chat-file-input" type="file" class="hidden" />
+              <button id="btn-attach-image" class="composer-btn" title="Enviar arquivo ou imagem (até 4 GB · ou arraste/cole)" aria-label="Enviar arquivo ou imagem">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+                </svg>
+              </button>
+
+              <textarea
+                id="chat-input"
+                rows="1"
+                maxlength="2000"
+                placeholder="Conversar em #geral"
+                autocomplete="off"
+              ></textarea>
+
+              <div class="emoji-anchor">
+                <button id="btn-emoji-picker" class="composer-btn" title="Inserir emoji" aria-label="Inserir emoji">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>
+                  </svg>
+                </button>
+                <div id="emoji-popover" class="emoji-popover hidden"></div>
+              </div>
+
+              <button id="btn-record-audio" class="composer-btn" title="Gravar e enviar áudio" aria-label="Gravar áudio">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>
+                </svg>
+              </button>
+
+              <button id="btn-send-msg" class="composer-send" title="Enviar (Enter)" aria-label="Enviar mensagem">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+                  <path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT MEMBERS SIDEBAR -->
+        <aside id="members-sidebar" class="members-sidebar" aria-label="Membros online">
+          <div id="members-list" class="members-list"></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile Backdrop -->
+  <div id="mobile-backdrop" class="mobile-backdrop hidden"></div>
+
+  <!-- Hidden container for remote WebRTC voice <audio> elements -->
+  <div id="remote-audio-container" class="hidden" aria-hidden="true"></div>
+
+  <!-- Toast notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- MODAL 2: Screen Share Options -->
+  <div id="modal-screen" class="modal-backdrop hidden">
+    <div class="modal modal--sm" role="dialog" aria-modal="true" aria-labelledby="modal-screen-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="modal-screen-title">Transmitir Tela <span class="head-badge">Tempo Real · 120fps</span></h2>
+          <p class="modal-sub">Zero atraso · 1080p nativo sem perda de qualidade · até 120fps por GPU</p>
+        </div>
+        <button class="modal-close" data-close-modal="modal-screen" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="screen-error-banner" class="screen-error-banner hidden"></div>
+        <div id="screen-preset-grid" class="preset-grid"></div>
+        <label class="toggle-row toggle-row--box">
+          <input id="screen-audio-toggle" type="checkbox" checked />
+          <span>Incluir áudio da aba ou sistema em 48kHz estéreo</span>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn--ghost" data-close-modal="modal-screen">Cancelar</button>
+          <button type="button" id="btn-confirm-screen" class="btn btn--success">Transmitir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Audio & Profile Settings -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="modal-settings-title">Configurações de Voz e Perfil</h2>
+          <p class="modal-sub">Foto, perfil, microfone broadcast, áudio Opus HD e diagnóstico P2P</p>
+        </div>
+        <button class="modal-close" data-close-modal="modal-settings" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <span>Foto de perfil</span>
+          <div class="avatar-picker avatar-picker--compact">
+            <button type="button" id="settings-avatar-btn" class="avatar-preview-btn avatar-preview-btn--sm" title="Alterar foto de perfil" aria-label="Alterar foto de perfil">
+              <div id="settings-avatar-preview" class="avatar avatar--picker-sm"></div>
+              <span class="avatar-camera-overlay" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+              </span>
+              <span class="avatar-camera-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+              </span>
+            </button>
+            <div class="avatar-picker-meta">
+              <span class="avatar-picker-hint">Alterações salvas automaticamente</span>
+              <div class="avatar-picker-actions">
+                <button type="button" id="btn-settings-avatar-pick" class="btn btn--secondary btn--sm">Escolher imagem</button>
+                <button type="button" id="btn-settings-avatar-remove" class="btn btn--ghost btn--sm hidden">Remover foto</button>
+              </div>
+            </div>
+            <input id="settings-avatar-input" type="file" accept="image/*" class="hidden" />
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Apelido exibido <em class="field-opt">(máx. 16)</em></span>
+          <input id="settings-name" type="text" maxlength="16" autocomplete="off" />
+        </label>
+
+        <div class="field">
+          <span>Cor do avatar</span>
+          <div id="settings-colors" class="color-swatches"></div>
+        </div>
+
+        <!-- Local-Only Appearance & Theme Personalization (never shared with other peers) -->
+        <section class="theme-card" aria-label="Aparência e Tema">
+          <div class="theme-card-head">
+            <div class="theme-card-title">
+              <span class="theme-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"/>
+                </svg>
+              </span>
+              <span>Aparência e Tema</span>
+              <span class="theme-local-pill">Só para você</span>
+            </div>
+            <button type="button" id="btn-theme-reset" class="btn btn--ghost btn--xs" title="Restaurar aparência padrão">Restaurar</button>
+          </div>
+
+          <!-- 1. Theme Presets -->
+          <div class="field">
+            <span>Tema do aplicativo</span>
+            <div id="theme-preset-grid" class="theme-preset-grid"></div>
+          </div>
+
+          <!-- 2. Full Color Pickers -->
+          <div class="field">
+            <span>Cor de destaque (botões e detalhes)</span>
+            <div class="theme-accent-row">
+              <div id="theme-accent-swatches" class="color-swatches"></div>
+              <label class="color-chip-picker" title="Escolher qualquer cor de destaque">
+                <input id="theme-color-accent" type="color" value="#5865f2" aria-label="Cor de destaque" />
+                <span>Personalizar</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="theme-color-grid">
+            <label class="theme-color-item">
+              <span>Fundo geral</span>
+              <div class="theme-color-ctrl">
+                <input id="theme-color-bg" type="color" value="#0b0c0f" aria-label="Cor de fundo geral" />
+                <code id="theme-color-bg-hex">#0b0c0f</code>
+              </div>
+            </label>
+            <label class="theme-color-item">
+              <span>Painéis e cards</span>
+              <div class="theme-color-ctrl">
+                <input id="theme-color-surface" type="color" value="#16181d" aria-label="Cor dos painéis e cards" />
+                <code id="theme-color-surface-hex">#16181d</code>
+              </div>
+            </label>
+            <label class="theme-color-item">
+              <span>Textos</span>
+              <div class="theme-color-ctrl">
+                <input id="theme-color-text" type="color" value="#ececee" aria-label="Cor dos textos" />
+                <code id="theme-color-text-hex">#ececee</code>
+              </div>
+            </label>
+            <label class="theme-color-item">
+              <span>Bordas</span>
+              <div class="theme-color-ctrl">
+                <input id="theme-color-border" type="color" value="#ffffff" aria-label="Cor das bordas" />
+                <code id="theme-color-border-hex">#ffffff</code>
+              </div>
+            </label>
+          </div>
+
+          <!-- 3. Call Stage Background -->
+          <div class="bg-custom-box" data-bg-slot="call">
+            <div class="bg-custom-head">
+              <span>Plano de fundo da Chamada</span>
+            </div>
+            <div id="call-bg-mode-group" class="seg-group seg-group--four" role="group" aria-label="Tipo de fundo da chamada">
+              <button type="button" class="seg-btn active" data-bg-mode="theme">Tema</button>
+              <button type="button" class="seg-btn" data-bg-mode="color">Cor</button>
+              <button type="button" class="seg-btn" data-bg-mode="gradient">Gradiente</button>
+              <button type="button" class="seg-btn" data-bg-mode="image">Imagem</button>
+            </div>
+
+            <div id="call-bg-color-pane" class="bg-pane hidden">
+              <label class="theme-color-item theme-color-item--inline">
+                <span>Cor da chamada</span>
+                <div class="theme-color-ctrl">
+                  <input id="call-bg-color" type="color" value="#0b0c0f" />
+                  <code id="call-bg-color-hex">#0b0c0f</code>
+                </div>
+              </label>
+            </div>
+
+            <div id="call-bg-gradient-pane" class="bg-pane hidden">
+              <div id="call-bg-grad-presets" class="grad-swatches"></div>
+              <div class="two-col">
+                <label class="theme-color-item">
+                  <span>Cor 1</span>
+                  <div class="theme-color-ctrl">
+                    <input id="call-bg-grad-1" type="color" value="#0f172a" />
+                    <code id="call-bg-grad-1-hex">#0f172a</code>
+                  </div>
+                </label>
+                <label class="theme-color-item">
+                  <span>Cor 2</span>
+                  <div class="theme-color-ctrl">
+                    <input id="call-bg-grad-2" type="color" value="#312e81" />
+                    <code id="call-bg-grad-2-hex">#312e81</code>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div id="call-bg-image-pane" class="bg-pane hidden">
+              <div class="bg-upload-row">
+                <div id="call-bg-thumb" class="bg-upload-thumb">Sem imagem</div>
+                <div class="bg-upload-actions">
+                  <button type="button" id="btn-call-bg-pick" class="btn btn--secondary btn--sm">Escolher imagem</button>
+                  <button type="button" id="btn-call-bg-clear" class="btn btn--ghost btn--sm hidden">Remover</button>
+                </div>
+                <input id="call-bg-file" type="file" accept="image/*" class="hidden" />
+              </div>
+            </div>
+
+            <div id="call-bg-fx-pane" class="bg-fx-sliders hidden">
+              <div class="field">
+                <div class="field-slider-head">
+                  <span>Escurecer fundo</span>
+                  <strong id="call-bg-dim-val" class="field-slider-val">25%</strong>
+                </div>
+                <input id="call-bg-dim" type="range" min="0" max="85" value="25" />
+              </div>
+              <div class="field">
+                <div class="field-slider-head">
+                  <span>Desfoque (Blur)</span>
+                  <strong id="call-bg-blur-val" class="field-slider-val">0px</strong>
+                </div>
+                <input id="call-bg-blur" type="range" min="0" max="20" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Chat Background (#geral + Chat Privado) -->
+          <div class="bg-custom-box" data-bg-slot="chat">
+            <div class="bg-custom-head">
+              <span>Plano de fundo dos Chats (#geral e Privado)</span>
+            </div>
+            <div id="chat-bg-mode-group" class="seg-group seg-group--four" role="group" aria-label="Tipo de fundo dos chats">
+              <button type="button" class="seg-btn active" data-bg-mode="theme">Tema</button>
+              <button type="button" class="seg-btn" data-bg-mode="color">Cor</button>
+              <button type="button" class="seg-btn" data-bg-mode="gradient">Gradiente</button>
+              <button type="button" class="seg-btn" data-bg-mode="image">Imagem</button>
+            </div>
+
+            <div id="chat-bg-color-pane" class="bg-pane hidden">
+              <label class="theme-color-item theme-color-item--inline">
+                <span>Cor dos chats</span>
+                <div class="theme-color-ctrl">
+                  <input id="chat-bg-color" type="color" value="#111317" />
+                  <code id="chat-bg-color-hex">#111317</code>
+                </div>
+              </label>
+            </div>
+
+            <div id="chat-bg-gradient-pane" class="bg-pane hidden">
+              <div id="chat-bg-grad-presets" class="grad-swatches"></div>
+              <div class="two-col">
+                <label class="theme-color-item">
+                  <span>Cor 1</span>
+                  <div class="theme-color-ctrl">
+                    <input id="chat-bg-grad-1" type="color" value="#111827" />
+                    <code id="chat-bg-grad-1-hex">#111827</code>
+                  </div>
+                </label>
+                <label class="theme-color-item">
+                  <span>Cor 2</span>
+                  <div class="theme-color-ctrl">
+                    <input id="chat-bg-grad-2" type="color" value="#1e1b4b" />
+                    <code id="chat-bg-grad-2-hex">#1e1b4b</code>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div id="chat-bg-image-pane" class="bg-pane hidden">
+              <div class="bg-upload-row">
+                <div id="chat-bg-thumb" class="bg-upload-thumb">Sem imagem</div>
+                <div class="bg-upload-actions">
+                  <button type="button" id="btn-chat-bg-pick" class="btn btn--secondary btn--sm">Escolher imagem</button>
+                  <button type="button" id="btn-chat-bg-clear" class="btn btn--ghost btn--sm hidden">Remover</button>
+                </div>
+                <input id="chat-bg-file" type="file" accept="image/*" class="hidden" />
+              </div>
+            </div>
+
+            <div id="chat-bg-fx-pane" class="bg-fx-sliders hidden">
+              <div class="field">
+                <div class="field-slider-head">
+                  <span>Escurecer fundo</span>
+                  <strong id="chat-bg-dim-val" class="field-slider-val">40%</strong>
+                </div>
+                <input id="chat-bg-dim" type="range" min="0" max="88" value="40" />
+              </div>
+              <div class="field">
+                <div class="field-slider-head">
+                  <span>Desfoque (Blur)</span>
+                  <strong id="chat-bg-blur-val" class="field-slider-val">0px</strong>
+                </div>
+                <input id="chat-bg-blur" type="range" min="0" max="20" value="0" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <label class="field">
+          <span>Microfone de entrada</span>
+          <select id="settings-mic-select"></select>
+        </label>
+
+        <div class="field">
+          <div class="field-slider-head">
+            <span>Volume do microfone</span>
+            <strong id="settings-mic-gain-val" class="field-slider-val">220%</strong>
+          </div>
+          <input id="settings-mic-gain" type="range" min="0" max="400" value="220" aria-label="Volume do microfone" />
+        </div>
+
+        <div class="field">
+          <div class="field-slider-head">
+            <span>Volume de saída</span>
+            <strong id="settings-out-vol-val" class="field-slider-val">135%</strong>
+          </div>
+          <input id="settings-out-vol" type="range" min="0" max="250" value="135" aria-label="Volume de saída" />
+        </div>
+
+        <div class="field">
+          <span>Nível do microfone (ao vivo na sala de voz)</span>
+          <div class="mic-meter-track">
+            <div id="settings-mic-meter" class="mic-meter-fill"></div>
+          </div>
+        </div>
+
+        <div class="toggle-group">
+          <label class="toggle-row toggle-row--featured">
+            <input id="opt-voice-boost" type="checkbox" checked />
+            <span>Amplificador de Voz + Presença (recomendado para voz alta e clara)</span>
+          </label>
+          <label class="toggle-row">
+            <input id="opt-studio" type="checkbox" checked />
+            <span>Modo Áudio Estúdio HD (256 kbps estéreo)</span>
+          </label>
+          <label class="toggle-row">
+            <input id="opt-sfx" type="checkbox" checked />
+            <span>Sons da interface (entrar/sair/mutar)</span>
+          </label>
+        </div>
+
+        <section class="ns-card" aria-label="Supressão Neural de Ruído (GTCRN)">
+          <div class="ns-card-head">
+            <div class="ns-card-title">
+              <span class="ns-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2v20M8 6v12M16 6v12M4 10v4M20 10v4"/>
+                </svg>
+              </span>
+              <span>Supressão Neural (GTCRN)</span>
+            </div>
+            <span id="ns-status-pill" class="ns-status-pill">
+              <span id="ns-status-dot" class="ns-status-dot is-disabled"></span>
+              <span id="ns-status-text">Pronto</span>
+            </span>
+          </div>
+
+          <label class="toggle-row toggle-row--featured">
+            <input id="opt-ns-enabled" type="checkbox" checked />
+            <span>Ativar cancelamento de ruído neural (GTCRN)</span>
+          </label>
+
+          <div id="ns-controls-body" class="ns-controls">
+            <div class="field">
+              <span>Modo de processamento</span>
+              <div id="ns-mode-group" class="seg-group" role="group" aria-label="Modo de supressão neural">
+                <button type="button" class="seg-btn" data-ns-mode="adaptive">Inteligente</button>
+                <button type="button" class="seg-btn active" data-ns-mode="fidelity">Máx. Fidelidade</button>
+                <button type="button" class="seg-btn" data-ns-mode="balanced">Equilibrado</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-slider-head">
+                <span>Intensidade da supressão</span>
+                <strong id="settings-ns-intensity-val" class="field-slider-val">85%</strong>
+              </div>
+              <input id="settings-ns-intensity" type="range" min="0" max="100" value="85" aria-label="Intensidade da supressão neural" />
+            </div>
+
+            <label class="toggle-row">
+              <input id="opt-voice-isolation" type="checkbox" checked />
+              <span>Isolar vozes de fundo (foco no locutor principal)</span>
+            </label>
+
+            <div class="ns-test-row">
+              <button type="button" id="btn-mic-test" class="btn btn--secondary btn--sm">Testar Microfone</button>
+              <div id="ab-compare-group" class="seg-group seg-group--compact" role="group" aria-label="Comparação A/B">
+                <button type="button" class="seg-btn active" data-ab-mode="processed">Processado (GTCRN)</button>
+                <button type="button" class="seg-btn" data-ab-mode="original">Original</button>
+              </div>
+            </div>
+
+            <div id="ns-telemetry" class="ns-telemetry">Aguardando entrada na sala de voz para telemetria ao vivo</div>
+          </div>
+        </section>
+
+        <div class="settings-section-footer">
+          <div class="settings-section-head">
+            <span class="settings-section-label">Rede</span>
+            <span id="settings-net-status" class="settings-net-status">
+              <span id="settings-net-dot" class="settings-net-dot"></span>
+              <span id="settings-net-text">Conectando...</span>
+            </span>
+          </div>
+          <div class="settings-utility-row">
+            <button type="button" id="btn-settings-diag" class="btn btn--secondary btn--sm">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+              <span>Diagnóstico P2P</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn--ghost" data-close-modal="modal-settings">Fechar</button>
+          <button type="button" id="btn-save-settings" class="btn btn--primary">Salvar alterações</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Connection Diagnostics & Vercel Architecture -->
+  <div id="modal-diag" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-diag-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="modal-diag-title">Diagnóstico P2P e Vercel</h2>
+          <p class="modal-sub">Telemetria ao vivo · WebRTC direto + Sinalização Serverless</p>
+        </div>
+        <button class="modal-close" data-close-modal="modal-diag" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="diag-summary" class="diag-summary"></div>
+        <div class="field">
+          <span>Conexões P2P ativas</span>
+          <div id="diag-peers" class="diag-peers"></div>
+        </div>
+        <details class="advanced-box">
+          <summary>Avançado: Servidor TURN opcional (para redes corporativas/NAT restrito)</summary>
+          <form id="turn-form" class="advanced-fields" autocomplete="off">
+            <input id="turn-url" type="text" placeholder="turn:seu-servidor.com:3478" autocomplete="off" />
+            <div class="two-col">
+              <input id="turn-user" type="text" placeholder="Usuário TURN" autocomplete="username" />
+              <input id="turn-pass" type="password" placeholder="Credencial TURN" autocomplete="new-password" />
+            </div>
+            <button type="submit" id="btn-save-turn" class="btn btn--secondary btn--sm">Aplicar TURN</button>
+          </form>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: Image Lightbox -->
+  <div id="modal-lightbox" class="modal-backdrop hidden">
+    <img id="lightbox-img" class="lightbox-img" alt="Imagem ampliada" />
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

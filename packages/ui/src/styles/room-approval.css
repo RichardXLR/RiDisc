@@ -1,0 +1,485 @@
+/* RiDisc v2.1.0 — Room Entry Approval & Waiting Room (Apple Liquid Glass) */
+/* Modular stylesheet — NEVER edits legacy packages/ui/src/styles.css */
+
+/* ------------------------------------------------------------------------- */
+/* 1. Waiting Room Card (Guest pending / rejected / room-closed state)       */
+/* ------------------------------------------------------------------------- */
+.room-waiting-room {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.room-waiting-card {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding: 30px 26px 26px;
+  border-radius: var(--r-sheet, 22px);
+  background: var(--glass-bg-strong, rgba(16, 17, 22, 0.92));
+  border: 1px solid var(--glass-border-strong, rgba(255, 255, 255, 0.13));
+  box-shadow:
+    var(--shadow-modal, 0 24px 64px rgba(0, 0, 0, 0.54)),
+    inset 0 1px 0 var(--glass-rim-inner, rgba(255, 255, 255, 0.10));
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  animation: rdApprovalFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.waiting-orb-wrap {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 2px;
+}
+
+.waiting-orb-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--accent-border);
+  background: radial-gradient(
+    circle,
+    var(--accent-soft) 0%,
+    transparent 70%
+  );
+  animation: rdWaitingPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.waiting-orb-core {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  box-shadow: inset 0 1px 0 var(--glass-rim-inner, rgba(255, 255, 255, 0.14));
+}
+
+.room-waiting-card[data-waiting-state='rejected'] .waiting-orb-ring,
+.room-waiting-card[data-waiting-state='closed'] .waiting-orb-ring {
+  animation: none;
+  border-color: var(--danger-border, rgba(239, 68, 68, 0.42));
+  background: radial-gradient(circle, var(--danger-soft, rgba(239, 68, 68, 0.16)) 0%, transparent 70%);
+}
+
+.room-waiting-card[data-waiting-state='rejected'] .waiting-orb-core,
+.room-waiting-card[data-waiting-state='closed'] .waiting-orb-core {
+  color: var(--danger-text, #fca5a5);
+  background: var(--danger-soft, rgba(239, 68, 68, 0.18));
+  border-color: var(--danger-border, rgba(248, 113, 113, 0.38));
+  box-shadow: none;
+}
+
+.room-waiting-card[data-waiting-state='approved'] .waiting-orb-ring {
+  animation: none;
+  border-color: var(--accent-border);
+  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+}
+
+.room-waiting-card[data-waiting-state='approved'] .waiting-orb-core {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.waiting-header {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.waiting-kicker {
+  font-size: 10.5px;
+  font-weight: 620;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.room-waiting-card[data-waiting-state='rejected'] .waiting-kicker,
+.room-waiting-card[data-waiting-state='closed'] .waiting-kicker {
+  color: var(--danger-text, #f87171);
+}
+
+.room-waiting-card[data-waiting-state='approved'] .waiting-kicker {
+  color: var(--accent-text);
+}
+
+.waiting-room-name {
+  margin: 0;
+  font-family: var(--font-display, inherit);
+  font-size: 20px;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.waiting-owner-line {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.waiting-owner-line strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.waiting-status-box {
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: var(--r-box, 12px);
+  background: var(--glass-well-soft, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.085));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.waiting-status-text {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.waiting-status-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.waiting-self-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 12px 6px 7px;
+  border-radius: 999px;
+  background: var(--glass-well-soft, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.09));
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.waiting-self-pill .avatar--xs {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+
+.waiting-actions {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.waiting-actions .btn {
+  flex: 1;
+}
+
+/* ------------------------------------------------------------------------- */
+/* 2. Owner Topbar Approvals Button & Pulsing Badge                          */
+/* ------------------------------------------------------------------------- */
+#btn-room-approvals {
+  position: relative;
+}
+
+#btn-room-approvals.has-pending {
+  color: var(--accent-text);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+
+#room-approvals-badge:not(.hidden) {
+  background: var(--accent);
+  color: var(--accent-ink);
+  animation: rdBadgePop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------------------------------------------------- */
+/* 3. Owner Real-Time Floating Knock Banner (1-Click Accept / Reject)        */
+/* ------------------------------------------------------------------------- */
+.room-knock-banner {
+  position: fixed;
+  top: calc(var(--topbar-h, 52px) + 8px);
+  right: 18px;
+  z-index: 80;
+  width: min(370px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 14px 15px;
+  border-radius: var(--r-card, 16px);
+  background: var(--glass-bg-strong, rgba(16, 17, 22, 0.94));
+  border: 1px solid var(--glass-border-strong, rgba(255, 255, 255, 0.14));
+  box-shadow:
+    var(--shadow-modal, 0 20px 48px rgba(0, 0, 0, 0.56)),
+    inset 0 1px 0 var(--glass-rim-inner, rgba(255, 255, 255, 0.12));
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  animation: rdKnockSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.room-knock-banner-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.room-knock-banner-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.room-knock-banner-kicker {
+  font-size: 10.5px;
+  font-weight: 640;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.room-knock-banner-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.room-knock-banner-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.room-knock-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.room-knock-banner-actions .btn {
+  flex: 1;
+}
+
+/* ------------------------------------------------------------------------- */
+/* 4. Owner Approvals Queue Panel / Popover                                  */
+/* ------------------------------------------------------------------------- */
+.room-approvals-panel {
+  position: fixed;
+  top: calc(var(--topbar-h, 52px) + 6px);
+  right: 18px;
+  z-index: 90;
+  width: min(390px, calc(100vw - 24px));
+  max-height: min(480px, calc(100dvh - 88px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: var(--glass-bg-strong, rgba(16, 17, 22, 0.95));
+  border: 1px solid var(--glass-border-strong, rgba(255, 255, 255, 0.14));
+  box-shadow:
+    var(--shadow-modal, 0 24px 64px rgba(0, 0, 0, 0.62)),
+    inset 0 1px 0 var(--glass-rim-inner, rgba(255, 255, 255, 0.12));
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  overflow: hidden;
+  animation: rdApprovalFadeIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.room-approvals-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.085));
+}
+
+.room-approvals-head-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.room-approvals-head-title strong {
+  font-size: 14px;
+  font-weight: 660;
+  color: var(--text);
+}
+
+.room-approvals-head-title span {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.room-approvals-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.room-approvals-empty {
+  padding: 24px 14px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.room-approval-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: var(--r-box, 12px);
+  background: var(--glass-well-soft, rgba(255, 255, 255, 0.045));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.085));
+}
+
+.room-approval-item-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.room-approval-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.room-approval-item-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.room-approval-item-meta {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.room-approval-item-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.room-approval-item-actions .btn {
+  flex: 1;
+}
+
+/* ------------------------------------------------------------------------- */
+/* 5. Keyframes & Responsive Mobile / Reduced-Motion Support                 */
+/* ------------------------------------------------------------------------- */
+@keyframes rdWaitingPulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.25;
+  }
+  100% {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+}
+
+@keyframes rdApprovalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rdKnockSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rdBadgePop {
+  0% {
+    transform: scale(0.7);
+  }
+  70% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 720px) {
+  .room-waiting-room {
+    padding: 14px;
+  }
+
+  .room-waiting-card {
+    padding: 24px 18px 20px;
+    border-radius: 20px;
+  }
+
+  .room-knock-banner,
+  .room-approvals-panel {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    top: calc(var(--topbar-h, 52px) + 8px);
+  }
+
+  .room-approvals-panel {
+    max-height: calc(100dvh - var(--topbar-h, 52px) - 20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waiting-orb-ring,
+  .room-waiting-card,
+  .room-knock-banner,
+  .room-approvals-panel,
+  #room-approvals-badge {
+    animation: none !important;
+  }
+}

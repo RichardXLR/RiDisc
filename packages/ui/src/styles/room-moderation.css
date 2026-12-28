@@ -1,0 +1,477 @@
+/* RiDisc — Owner Room Permissions, Moderation, Mute All, Spotlight & Room Soundboard
+ * Pure monochrome Apple/Linear Crystal Liquid Glass — zero AI gradients or neon glows.
+ * Leaves base packages/ui/src/styles.css 100% byte-for-byte untouched. */
+
+/* --- Members Sidebar: Owner Control Bar --- */
+.owner-mod-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 11px;
+  margin-bottom: 10px;
+  border-radius: var(--r-box, 12px);
+  background: var(--glass-well-soft, rgba(255, 255, 255, 0.036));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.09));
+  box-shadow: inset 0 1px 0 var(--glass-rim-inner, rgba(255, 255, 255, 0.06));
+}
+
+.owner-mod-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.owner-mod-crown {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text-muted, rgba(245, 246, 250, 0.65));
+  text-transform: uppercase;
+}
+
+.owner-mod-crown-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--text-secondary, rgba(245, 246, 250, 0.72));
+}
+
+.owner-mod-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.owner-mod-pill-btn {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 560;
+  color: var(--text-secondary, rgba(245, 246, 250, 0.88));
+  background: var(--control-bg, rgba(255, 255, 255, 0.065));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.owner-mod-pill-btn:hover {
+  background: var(--control-bg-hover, rgba(255, 255, 255, 0.12));
+  border-color: var(--glass-border-strong, rgba(255, 255, 255, 0.18));
+  color: var(--text, #f5f6fa);
+}
+
+.owner-mod-pill-btn--danger {
+  color: var(--danger-text, #ff8a8f);
+  background: var(--danger-soft, rgba(229, 72, 77, 0.12));
+  border-color: var(--danger-border, rgba(229, 72, 77, 0.28));
+}
+
+.owner-mod-pill-btn--danger:hover {
+  background: rgba(229, 72, 77, 0.22);
+  border-color: rgba(229, 72, 77, 0.42);
+  color: var(--danger-text, #ff8a8f);
+}
+
+.owner-mod-pill-btn--active {
+  color: var(--text, #f5f6fa);
+  background: var(--seg-active-bg, rgba(255, 255, 255, 0.13));
+  border-color: var(--glass-border-strong, rgba(255, 255, 255, 0.2));
+}
+
+/* --- Member Drawer: Owner Moderation Grid --- */
+.member-owner-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 640;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-secondary, rgba(245, 246, 250, 0.78));
+  background: var(--control-bg, rgba(255, 255, 255, 0.07));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  vertical-align: middle;
+}
+
+.member-mute-tag--owner {
+  color: var(--danger-text, #ff8a8f);
+  background: var(--danger-soft, rgba(229, 72, 77, 0.15));
+  border: 1px solid var(--danger-border, rgba(229, 72, 77, 0.3));
+}
+
+.member-spotlight-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text, #f5f6fa);
+  background: var(--seg-active-bg, rgba(255, 255, 255, 0.12));
+  border: 1px solid var(--glass-border-strong, rgba(255, 255, 255, 0.18));
+}
+
+.member-mod-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+}
+
+.member-mod-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 560;
+  color: var(--text-secondary, rgba(245, 246, 250, 0.86));
+  background: var(--control-bg, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.09));
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.member-mod-btn svg {
+  flex-shrink: 0;
+}
+
+.member-mod-btn:hover {
+  background: var(--control-bg-hover, rgba(255, 255, 255, 0.12));
+  border-color: var(--glass-border-strong, rgba(255, 255, 255, 0.18));
+  color: var(--text, #f5f6fa);
+}
+
+.member-mod-btn.is-active {
+  color: var(--text, #f5f6fa);
+  background: var(--seg-active-bg, rgba(255, 255, 255, 0.14));
+  border-color: var(--glass-border-strong, rgba(255, 255, 255, 0.24));
+}
+
+.member-mod-btn--spotlight.is-active {
+  color: var(--text, #f5f6fa);
+  background: var(--seg-active-bg, rgba(255, 255, 255, 0.15));
+  border-color: var(--glass-border-strong, rgba(255, 255, 255, 0.26));
+}
+
+.member-mod-btn--warn {
+  color: var(--text-secondary, rgba(245, 246, 250, 0.88));
+  background: var(--control-bg, rgba(255, 255, 255, 0.06));
+  border-color: var(--glass-border, rgba(255, 255, 255, 0.12));
+}
+
+.member-mod-btn--warn:hover {
+  background: var(--danger-soft, rgba(229, 72, 77, 0.16));
+  border-color: var(--danger-border, rgba(229, 72, 77, 0.34));
+  color: var(--danger-text, #ff8a8f);
+}
+
+.member-mod-btn--danger {
+  grid-column: 1 / -1;
+  color: var(--danger-text, #ff8a8f);
+  background: var(--danger-soft, rgba(229, 72, 77, 0.12));
+  border-color: var(--danger-border, rgba(229, 72, 77, 0.26));
+}
+
+.member-mod-btn--danger:hover {
+  background: rgba(229, 72, 77, 0.22);
+  border-color: rgba(229, 72, 77, 0.42);
+}
+
+/* --- Voice Controls Dock: Owner Lock Indicator --- */
+.vc-btn.is-owner-locked {
+  border-color: var(--danger-border, rgba(229, 72, 77, 0.48)) !important;
+  box-shadow: 0 0 0 1px rgba(229, 72, 77, 0.22);
+}
+
+/* --- Voice Stage Card: Spotlight & Owner Quick Controls --- */
+.voice-card.voice-card--spotlight {
+  grid-column: 1 / -1;
+  min-height: 290px;
+  border-color: var(--glass-border-strong, rgba(255, 255, 255, 0.28)) !important;
+  box-shadow:
+    inset 0 1px 0 var(--glass-specular-strong, rgba(255, 255, 255, 0.22)),
+    var(--shadow-float, 0 18px 46px rgba(0, 0, 0, 0.45));
+}
+
+.voice-card.voice-card--spotlight.voice-card--camera {
+  min-height: min(56vh, 460px);
+}
+
+.vc-chip--spotlight {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text, #f5f6fa);
+  background: var(--seg-active-bg, rgba(255, 255, 255, 0.14));
+  border: 1px solid var(--glass-border-strong, rgba(255, 255, 255, 0.24));
+}
+
+.vc-chip--owner-lock {
+  color: var(--danger-text, #ff8a8f);
+  background: var(--danger-soft, rgba(229, 72, 77, 0.2));
+  border: 1px solid var(--danger-border, rgba(229, 72, 77, 0.4));
+}
+
+.voice-card-owner-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  z-index: 4;
+}
+
+.voice-card--live .voice-card-head {
+  z-index: 4;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.voice-card--live .voice-card-badges {
+  flex-wrap: wrap;
+}
+
+.voice-card--live:has(.voice-card-cam-pip) .voice-card-head {
+  padding-left: 96px;
+}
+
+.vc-owner-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 560;
+  color: rgba(245, 246, 250, 0.92);
+  background: rgba(16, 17, 21, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.vc-owner-btn:hover {
+  background: rgba(28, 30, 36, 0.9);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.vc-owner-btn.is-active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.vc-owner-btn--danger {
+  color: #ff8a8f;
+  background: rgba(185, 28, 28, 0.36);
+  border-color: rgba(248, 113, 113, 0.36);
+}
+
+.vc-owner-btn--danger:hover {
+  background: rgba(220, 38, 38, 0.56);
+}
+
+/* --- Screen Theater: Spotlight Pill & Owner Controls --- */
+.theater-spotlight-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text, #f5f6fa);
+  background: var(--seg-active-bg, rgba(255, 255, 255, 0.13));
+  border: 1px solid var(--glass-border-strong, rgba(255, 255, 255, 0.22));
+  white-space: nowrap;
+}
+
+.theater-btn--spotlight.active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.theater-btn--danger {
+  color: var(--danger-text, #ff8a8f);
+  background: var(--danger-soft, rgba(229, 72, 77, 0.22));
+  border-color: var(--danger-border, rgba(229, 72, 77, 0.38));
+}
+
+.theater-btn--danger:hover {
+  background: rgba(229, 72, 77, 0.36);
+}
+
+/* --- Soundboard: Owner Permissions Bar & Room Sounds (Clean Neutral Glass) --- */
+.sb-perm-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  margin-bottom: 8px;
+  border-radius: 11px;
+  background: var(--glass-well-soft, rgba(255, 255, 255, 0.036));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.09));
+  font-size: 12px;
+}
+
+.sb-perm-bar.is-locked {
+  border-color: var(--glass-border-strong, rgba(255, 255, 255, 0.14));
+}
+
+.sb-perm-bar.is-unlocked {
+  border-color: var(--success-border, rgba(35, 165, 90, 0.28));
+}
+
+.sb-perm-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sb-perm-copy strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text, #f5f6fa);
+}
+
+.sb-perm-copy span {
+  font-size: 11px;
+  color: var(--text-muted, rgba(245, 246, 250, 0.62));
+}
+
+.sb-perm-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.sb-perm-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.sb-perm-switch {
+  width: 34px;
+  height: 19px;
+  border-radius: 999px;
+  background: var(--control-bg-hover, rgba(255, 255, 255, 0.14));
+  border: 1px solid var(--glass-border-strong, rgba(255, 255, 255, 0.18));
+  position: relative;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.sb-perm-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sb-perm-toggle input:checked + .sb-perm-switch {
+  background: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.sb-perm-toggle input:checked + .sb-perm-switch::after {
+  transform: translateX(15px);
+}
+
+.sb-perm-state {
+  font-size: 11px;
+  font-weight: 560;
+  color: var(--text-secondary, rgba(245, 246, 250, 0.8));
+  min-width: 56px;
+  text-align: right;
+}
+
+.sb-pad.is-locked-pad {
+  opacity: 0.56;
+  border-style: dashed;
+}
+
+.sb-pad.is-room-pad {
+  background: var(--glass-well-soft, rgba(255, 255, 255, 0.045));
+  border-color: var(--glass-border-strong, rgba(255, 255, 255, 0.15));
+}
+
+.sb-pad.is-room-pad:hover {
+  border-color: var(--glass-specular-strong, rgba(255, 255, 255, 0.28));
+}
+
+.sb-pad-room-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--text-secondary, rgba(245, 246, 250, 0.84));
+  background: var(--control-bg, rgba(255, 255, 255, 0.08));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.14));
+}
+
+.sb-pad-lock-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 560;
+  color: var(--text-muted, rgba(245, 246, 250, 0.64));
+  background: var(--control-bg, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+}
+
+.sb-editor-room-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--glass-well-soft, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+  font-size: 12px;
+  color: var(--text-secondary, rgba(245, 246, 250, 0.86));
+  cursor: pointer;
+}
+
+.sb-editor-room-opt input {
+  accent-color: var(--accent);
+}

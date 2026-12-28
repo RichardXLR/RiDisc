@@ -1,0 +1,2683 @@
+/* ===========================================================================
+   RiDisc Liquid Glass v3 Master Layer (Apple macOS Sequoia / Pro Studio / Linear)
+   - Calibrated translucent Liquid Glass (blur 24px saturate 160%), crisp 1px hairlines
+   - Default Apple System Blue (#0071e3, WCAG AA 4.75:1), zero AI purple / casino green
+   - Opaque precision Whiteboard canvas & high-density Soundboard (zero avatar bleed)
+   - 100% compatible with custom user themes, Light/Dark modes, Reduced Transparency & Perf Mode
+   - Leaves base packages/ui/src/styles.css 100% byte-for-byte untouched
+   =========================================================================== */
+
+:root {
+  --accent: #0071e3;
+  --accent-hover: #0a7cf0;
+  --accent-soft: rgba(0, 113, 227, 0.14);
+  --accent-border: rgba(0, 113, 227, 0.36);
+  --accent-glow: rgba(0, 113, 227, 0.24);
+  --accent-text: #47a3ff;
+  --accent-ink: #ffffff;
+
+  --studio-zenith: rgba(255, 255, 255, 0.024);
+  --studio-card-top: rgba(23, 25, 31, 0.78);
+  --studio-card-bot: rgba(16, 18, 23, 0.8);
+  --studio-glass-hub: rgba(16, 18, 24, 0.78);
+  --studio-glass-modal: rgba(15, 17, 23, 0.84);
+  --studio-rail: rgba(255, 255, 255, 0.022);
+  --studio-chrome: rgba(13, 15, 20, 0.82);
+  --studio-inspector: rgba(13, 14, 18, 0.94);
+  --studio-dock: rgba(20, 22, 28, 0.82);
+  --studio-specular-top: rgba(255, 255, 255, 0.1);
+  --studio-hairline: rgba(255, 255, 255, 0.08);
+  --studio-hairline-strong: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme-tone="light"] {
+  --text: #111318;
+  --text-body: #1e293b;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --control-bg: rgba(15, 23, 42, 0.055);
+  --control-bg-hover: rgba(15, 23, 42, 0.095);
+  --hover-fill: rgba(15, 23, 42, 0.055);
+  --active-fill: rgba(15, 23, 42, 0.1);
+
+  --accent-soft: rgba(0, 113, 227, 0.1);
+  --accent-border: rgba(0, 113, 227, 0.3);
+  --accent-glow: rgba(0, 113, 227, 0.16);
+  --accent-text: #0066cc;
+
+  --studio-zenith: rgba(255, 255, 255, 0.72);
+  --studio-card-top: rgba(255, 255, 255, 0.86);
+  --studio-card-bot: rgba(248, 250, 253, 0.8);
+  --studio-glass-hub: rgba(255, 255, 255, 0.78);
+  --studio-glass-modal: rgba(255, 255, 255, 0.86);
+  --studio-rail: rgba(15, 23, 42, 0.026);
+  --studio-chrome: rgba(250, 252, 255, 0.82);
+  --studio-inspector: rgba(248, 250, 253, 0.95);
+  --studio-dock: rgba(255, 255, 255, 0.86);
+  --studio-specular-top: rgba(255, 255, 255, 0.95);
+  --studio-hairline: rgba(15, 23, 42, 0.085);
+  --studio-hairline-strong: rgba(15, 23, 42, 0.14);
+}
+
+/* Instant Dark <-> Light tone switch: suppresses legacy color transitions to eliminate ghost frames */
+:root.theme-switching *,
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+  transition: none !important;
+}
+
+/* ===========================================================================
+   1. CLEAN STUDIO STAGE CANVAS (Pure Surface + Whisper Ambient Zenith Light)
+   =========================================================================== */
+.voice-stage {
+  background:
+    radial-gradient(ellipse 70% 42% at 50% 0%, var(--studio-zenith) 0%, transparent 68%),
+    var(--bg);
+}
+
+:root[data-theme-tone="light"] .voice-stage {
+  background:
+    radial-gradient(ellipse 74% 46% at 50% 0%, var(--studio-zenith) 0%, transparent 70%),
+    linear-gradient(180deg, #f4f6fa 0%, #eaedf4 100%);
+}
+
+/* ===========================================================================
+   2. UNIFIED 3-ZONE TOPBAR (Calibrated Liquid Glass macOS Toolbar)
+   =========================================================================== */
+.topbar {
+  height: calc(54px + env(safe-area-inset-top, 0px));
+  background: var(--studio-chrome);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border-bottom: 1px solid var(--studio-hairline);
+  box-shadow: inset 0 1px 0 var(--studio-specular-top);
+}
+
+.main-area:has(#room-hub:not(.hidden)) .topbar {
+  background: transparent;
+  border-bottom-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.topbar-brand-mark {
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 2px 8px rgba(0, 0, 0, 0.36);
+}
+
+.topbar-context:not(.hidden)::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #2eb86b;
+  opacity: 0.88;
+  box-shadow: none;
+  flex-shrink: 0;
+}
+
+.topbar-title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.room-tools-bar {
+  height: 36px;
+  padding: 3px 4px;
+  gap: 2px;
+  background: var(--glass-well-soft);
+  border: 1px solid var(--studio-hairline);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+:root[data-theme-tone="light"] .room-tools-bar {
+  background: rgba(15, 23, 42, 0.045);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.topbar-tool-btn {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 12px;
+  font-weight: 540;
+  letter-spacing: -0.012em;
+  color: var(--text-secondary);
+}
+
+.topbar-tool-btn:hover {
+  background: var(--hover-fill);
+  color: var(--text);
+}
+
+.topbar-tool-btn:active {
+  transform: scale(0.97);
+}
+
+.topbar-tool-btn.active,
+.topbar-tool-btn[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: var(--text);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-theme-tone="light"] .topbar-tool-btn.active,
+:root[data-theme-tone="light"] .topbar-tool-btn[aria-expanded="true"] {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.09);
+}
+
+.topbar-right .icon-btn {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  transition: background 140ms ease, transform 120ms ease;
+}
+
+.topbar-right .icon-btn:hover {
+  background: var(--hover-fill);
+  border-color: transparent;
+  color: var(--text);
+}
+
+.topbar-right .icon-btn:active {
+  transform: scale(0.95);
+}
+
+.topbar-right .icon-btn.active {
+  background: var(--control-bg-hover);
+  border-color: var(--studio-hairline);
+  box-shadow: none;
+  color: var(--text);
+}
+
+/* ===========================================================================
+   3. ROOM HUB & WAITING ROOM (Calibrated Liquid Glass Entry Card — Zero Box-in-Box)
+   =========================================================================== */
+.room-hub-card,
+.room-waiting-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, transparent 32%),
+    var(--studio-glass-hub);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--studio-hairline-strong);
+  box-shadow:
+    inset 0 1px 0 var(--studio-specular-top),
+    0 24px 60px -18px rgba(0, 0, 0, 0.72),
+    0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-theme-tone="light"] .room-hub-card,
+:root[data-theme-tone="light"] .room-waiting-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(248, 250, 253, 0.76) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--studio-specular-top),
+    0 18px 48px -16px rgba(15, 23, 42, 0.14),
+    0 1px 4px rgba(15, 23, 42, 0.06);
+}
+
+.room-hub-title {
+  font-size: 22px;
+  font-weight: 680;
+  letter-spacing: -0.032em;
+}
+
+.room-hub-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.hub-profile-row .avatar--picker-sm {
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.26),
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 4px 12px rgba(0, 0, 0, 0.32);
+}
+
+/* Crisp Satin Segmented Controls (hands off cleanly when sliding indicator is active) */
+#hub-mode-tabs,
+.seg-group {
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--studio-hairline);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+:root[data-theme-tone="light"] #hub-mode-tabs,
+:root[data-theme-tone="light"] .seg-group {
+  background: rgba(15, 23, 42, 0.055);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.045);
+}
+
+.seg-group:not([data-seg-indicator="ready"]) .seg-btn.active {
+  background: var(--seg-active-bg, rgba(255, 255, 255, 0.115));
+  background-image: none;
+  border-color: var(--studio-hairline-strong);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+:root[data-theme-tone="light"] .seg-group:not([data-seg-indicator="ready"]) .seg-btn.active {
+  background: #ffffff;
+  background-image: none;
+  border-color: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.09);
+}
+
+/* ===========================================================================
+   4. LIQUID GLASS STUDIO PARTICIPANT CARDS (Rich Presence & Balance)
+   =========================================================================== */
+.voice-card {
+  contain: layout style;
+  background:
+    linear-gradient(175deg, var(--studio-card-top) 0%, var(--studio-card-bot) 100%);
+  border: 1px solid var(--studio-hairline);
+  box-shadow:
+    inset 0 1px 0 var(--studio-specular-top),
+    0 18px 44px -16px rgba(0, 0, 0, 0.68),
+    0 2px 6px rgba(0, 0, 0, 0.28);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.voice-card:not(.voice-card--live):not(.voice-card--camera) {
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+
+:root[data-theme-tone="light"] .voice-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 16px 36px -14px rgba(15, 23, 42, 0.12),
+    0 1px 4px rgba(15, 23, 42, 0.06);
+}
+
+.voice-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--studio-hairline-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 22px 52px -16px rgba(0, 0, 0, 0.8),
+    0 4px 10px rgba(0, 0, 0, 0.36);
+}
+
+:root[data-theme-tone="light"] .voice-card:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 20px 44px -14px rgba(15, 23, 42, 0.16),
+    0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.voice-card .avatar--lg {
+  width: 80px;
+  height: 80px;
+  font-size: 25px;
+  font-weight: 640;
+  letter-spacing: -0.025em;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(255, 255, 255, 0.15),
+    0 0 0 6px rgba(255, 255, 255, 0.028),
+    0 14px 30px -8px rgba(0, 0, 0, 0.62);
+}
+
+:root[data-theme-tone="light"] .voice-card .avatar--lg {
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.36),
+    0 0 0 1px rgba(15, 23, 42, 0.08),
+    0 0 0 6px rgba(15, 23, 42, 0.03),
+    0 12px 24px -8px rgba(15, 23, 42, 0.2);
+}
+
+.voice-card-name {
+  font-size: 15px;
+  font-weight: 620;
+  letter-spacing: -0.018em;
+}
+
+.voice-card-you {
+  font-size: 10.5px;
+  font-weight: 550;
+  padding: 2px 7px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--studio-hairline);
+  color: var(--text-muted);
+}
+
+:root[data-theme-tone="light"] .voice-card-you {
+  background: rgba(15, 23, 42, 0.055);
+}
+
+.voice-card-footer {
+  border-top: 1px solid var(--studio-hairline);
+  padding-top: 10px;
+}
+
+.self-mic-row {
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.self-mic-bar {
+  width: 58px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme-tone="light"] .self-mic-bar {
+  background: rgba(15, 23, 42, 0.1);
+}
+
+.voice-card.speaking,
+.voice-card.is-speaking {
+  border-color: rgba(46, 184, 107, 0.48);
+  box-shadow:
+    inset 0 1px 0 var(--studio-specular-top),
+    0 0 0 1px rgba(46, 184, 107, 0.22),
+    0 18px 44px -16px rgba(0, 0, 0, 0.68);
+}
+
+.voice-card-watch-hint {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+}
+
+/* ===========================================================================
+   5. SEAMLESS 5-BUTTON BOTTOM CALL DOCK (Calibrated Liquid Glass Capsule)
+   =========================================================================== */
+.voice-controls-bar {
+  background: var(--studio-dock);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--studio-hairline-strong);
+  box-shadow:
+    inset 0 1px 0 var(--studio-specular-top),
+    0 20px 52px -12px rgba(0, 0, 0, 0.76),
+    0 2px 8px rgba(0, 0, 0, 0.34);
+}
+
+:root[data-theme-tone="light"] .voice-controls-bar {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 16px 40px -12px rgba(15, 23, 42, 0.16),
+    0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.vc-divider {
+  width: 1px;
+  height: 22px;
+  margin: 0 2px;
+  background: var(--studio-hairline-strong);
+}
+
+.vc-btn {
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+  color: var(--text);
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme-tone="light"] .vc-btn:not(.is-off):not(.is-live):not(.vc-btn--danger) {
+  background: rgba(15, 23, 42, 0.06);
+  color: #0f172a;
+}
+
+.vc-btn:hover {
+  background: rgba(255, 255, 255, 0.125);
+  border-color: transparent;
+}
+
+:root[data-theme-tone="light"] .vc-btn:not(.is-off):not(.is-live):not(.vc-btn--danger):hover {
+  background: rgba(15, 23, 42, 0.11);
+}
+
+.vc-btn:active {
+  transform: scale(0.95);
+}
+
+.vc-btn--wide {
+  background: rgba(255, 255, 255, 0.095);
+}
+
+:root[data-theme-tone="light"] .vc-btn--wide:not(.is-live) {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.vc-btn--wide:hover {
+  background: rgba(255, 255, 255, 0.155);
+}
+
+:root[data-theme-tone="light"] .vc-btn--wide:not(.is-live):hover {
+  background: rgba(15, 23, 42, 0.13);
+}
+
+.vc-btn.is-off {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.24);
+  color: #f87171;
+  box-shadow: none;
+}
+
+:root[data-theme-tone="light"] .vc-btn.is-off {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: rgba(220, 38, 38, 0.24);
+  color: #dc2626;
+}
+
+.vc-btn.is-off:hover {
+  background: rgba(239, 68, 68, 0.24);
+  border-color: rgba(239, 68, 68, 0.36);
+}
+
+.vc-btn.is-live,
+:root[data-theme-tone="light"] .vc-btn.is-live {
+  background: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 76%, #ffffff 24%);
+  color: var(--accent-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.vc-btn.is-live:hover,
+:root[data-theme-tone="light"] .vc-btn.is-live:hover {
+  background: var(--accent-hover);
+}
+
+.vc-btn--danger,
+:root[data-theme-tone="light"] .vc-btn--danger {
+  background: #dc2626;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.vc-btn--danger:hover,
+:root[data-theme-tone="light"] .vc-btn--danger:hover {
+  background: #ef4444;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* ===========================================================================
+   6. UNIFIED INSPECTOR SIDEBARS (Members, Side Chat & Shared Notepad)
+   =========================================================================== */
+.members-sidebar,
+.chat-stage.is-sidechat {
+  background: var(--studio-inspector);
+  border-left: 1px solid var(--studio-hairline);
+  box-shadow: none;
+}
+
+.members-list {
+  padding: 12px 10px 18px;
+  contain: layout style;
+}
+
+.member-item {
+  contain: layout style;
+}
+
+.member-section-title {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.055em;
+  color: var(--text-muted);
+  padding: 10px 8px 6px;
+}
+
+.member-row {
+  padding: 7px 9px;
+  border-radius: 10px;
+  border-color: transparent;
+  transition: background 130ms ease, border-color 130ms ease;
+}
+
+.member-row .avatar--sm {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.member-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.member-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-owner-badge {
+  margin-left: 0;
+  flex-shrink: 0;
+}
+
+.member-row--selected {
+  background: var(--active-fill) !important;
+  border-color: var(--studio-hairline-strong);
+}
+
+.member-action-drawer {
+  border-radius: 12px;
+  background: var(--glass-well-soft);
+  border: 1px solid var(--studio-hairline);
+  box-shadow: none;
+}
+
+.sidechat-header {
+  min-height: 48px;
+  background: transparent;
+  border-bottom: 1px solid var(--studio-hairline);
+}
+
+.sidechat-hash {
+  color: var(--text-muted);
+}
+
+.composer {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--studio-hairline-strong);
+  box-shadow: none;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+:root[data-theme-tone="light"] .composer {
+  background: #ffffff;
+}
+
+.composer:focus-within {
+  border-color: var(--glass-specular-strong);
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow: 0 0 0 3px var(--hover-fill);
+}
+
+:root[data-theme-tone="light"] .composer:focus-within {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.28);
+}
+
+.composer-send {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid transparent;
+  box-shadow: none;
+  transition: opacity 130ms ease, transform 120ms ease;
+}
+
+.composer-send:hover {
+  background: var(--accent-hover);
+}
+
+.composer-send:active {
+  transform: scale(0.94);
+}
+
+.chat-stage.is-sidechat .composer-wrap {
+  padding: 10px 10px 12px;
+}
+
+.chat-stage.is-sidechat .composer {
+  padding: 4px 6px;
+  gap: 2px;
+}
+
+.chat-stage.is-sidechat .composer .icon-btn {
+  width: 30px;
+  height: 30px;
+}
+
+.chat-stage.is-sidechat .composer-input {
+  font-size: 13px;
+  padding: 6px 4px;
+}
+
+/* Settings Avatar Camera Badge — Always High-Contrast Ink */
+.avatar-camera-badge {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 2px solid var(--surface-2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
+}
+
+/* Never leave mobile drawer backdrop dimming wide desktop screens */
+@media (min-width: 1025px) {
+  .mobile-backdrop {
+    display: none !important;
+    pointer-events: none !important;
+  }
+}
+
+/* ===========================================================================
+   7. SATIN BUTTONS, INPUTS, SINGLE-CHEVRON SELECTS, TOGGLES & LIQUID GLASS MODALS
+   =========================================================================== */
+.btn--primary,
+.btn--success,
+#btn-hub-submit,
+#btn-confirm-screen,
+#btn-join-voice-cta {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid color-mix(in srgb, var(--accent) 76%, #ffffff 24%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 1px 2px rgba(0, 0, 0, 0.24),
+    0 8px 20px -10px var(--accent-glow);
+  transition:
+    background 140ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms ease;
+}
+
+.btn--primary:hover:not(:disabled),
+.btn--success:hover:not(:disabled),
+#btn-hub-submit:hover:not(:disabled),
+#btn-confirm-screen:hover:not(:disabled),
+#btn-join-voice-cta:hover:not(:disabled) {
+  background: var(--accent-hover);
+  transform: translateY(-0.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 2px 6px rgba(0, 0, 0, 0.26),
+    0 10px 24px -10px var(--accent-glow);
+}
+
+.btn--primary:active:not(:disabled),
+.btn--success:active:not(:disabled),
+#btn-hub-submit:active:not(:disabled),
+#btn-confirm-screen:active:not(:disabled),
+#btn-join-voice-cta:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn--danger {
+  background: #dc2626;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: #ef4444;
+}
+
+.btn--secondary {
+  background: var(--control-bg);
+  border: 1px solid var(--studio-hairline-strong);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background: var(--control-bg-hover);
+  border-color: var(--glass-specular-strong);
+}
+
+/* Crisp Inputs & Single-Chevron Selects (Apple Sequoia Focus Ring) */
+.field input[type="text"],
+.field input[type="password"],
+.field select,
+.hub-name-field input,
+.advanced-fields input,
+.diag-id-pass-row input {
+  background-color: rgba(0, 0, 0, 0.34);
+  border: 1px solid var(--studio-hairline-strong);
+  box-shadow: none;
+  color: var(--text);
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+:root[data-theme-tone="light"] .field input[type="text"],
+:root[data-theme-tone="light"] .field input[type="password"],
+:root[data-theme-tone="light"] .field select,
+:root[data-theme-tone="light"] .hub-name-field input,
+:root[data-theme-tone="light"] .advanced-fields input,
+:root[data-theme-tone="light"] .diag-id-pass-row input {
+  background-color: rgba(255, 255, 255, 0.92);
+}
+
+.field input[type="text"]:focus,
+.field input[type="password"]:focus,
+.field select:focus,
+.hub-name-field input:focus,
+.advanced-fields input:focus,
+.diag-id-pass-row input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* FIX D0: Strictly single custom SVG chevron across all native selects (zero double arrows) */
+.field select,
+#modal-settings .field select,
+.wp-rate-select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px 14px;
+}
+
+.field select::-ms-expand,
+#modal-settings .field select::-ms-expand,
+.wp-rate-select::-ms-expand {
+  display: none;
+}
+
+.field select::picker-icon,
+#modal-settings .field select::picker-icon,
+.wp-rate-select::picker-icon {
+  display: none !important;
+  content: none !important;
+}
+
+/* Matte Precision Toggle Switches (Accent Blue — Zero Casino Green) */
+.toggle-row input[type="checkbox"] {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--studio-hairline-strong);
+  box-shadow: none;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+:root[data-theme-tone="light"] .toggle-row input[type="checkbox"] {
+  background: rgba(15, 23, 42, 0.15);
+}
+
+.toggle-row input[type="checkbox"]::after {
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toggle-row input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent-border);
+  box-shadow: none;
+}
+
+/* Calibrated Liquid Glass Modals & macOS Sequoia Settings Sheet */
+.modal-backdrop {
+  z-index: var(--z-modal, 200);
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+:root[data-theme-tone="light"] .modal-backdrop {
+  background: rgba(15, 23, 42, 0.34);
+}
+
+.modal {
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.038) 0%, transparent 26%),
+    var(--studio-glass-modal);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--studio-hairline-strong);
+  box-shadow:
+    inset 0 1px 0 var(--studio-specular-top),
+    0 28px 72px -18px rgba(0, 0, 0, 0.8),
+    0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme-tone="light"] .modal {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 253, 0.84) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--studio-specular-top),
+    0 24px 60px -18px rgba(15, 23, 42, 0.18);
+}
+
+.modal-head {
+  background: transparent;
+  border-bottom: 1px solid var(--studio-hairline);
+  box-shadow: none;
+}
+
+.modal-head h2 {
+  color: var(--text);
+}
+
+:root[data-theme-tone="light"] .modal-head h2 {
+  color: #0f172a;
+}
+
+#modal-settings .settings-rail {
+  background: var(--studio-rail);
+  border-right-color: var(--studio-hairline);
+}
+
+:root[data-theme-tone="light"] #modal-settings .settings-rail-btn,
+:root[data-theme-tone="light"] .settings-rail-btn {
+  color: #334155;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+:root[data-theme-tone="light"] #modal-settings .settings-rail-btn:hover,
+:root[data-theme-tone="light"] .settings-rail-btn:hover {
+  color: #0f172a;
+  background: rgba(15, 23, 42, 0.06);
+}
+
+:root[data-theme-tone="light"] #modal-settings .settings-rail-btn.active,
+:root[data-theme-tone="light"] .settings-rail-btn.active {
+  color: #0066cc;
+  background: rgba(0, 113, 227, 0.11);
+  border-color: rgba(0, 113, 227, 0.34);
+}
+
+#modal-settings .modal-actions,
+#modal-settings .settings-modal-footer {
+  background: rgba(255, 255, 255, 0.02);
+  border-top: 1px solid var(--studio-hairline);
+  box-shadow: none;
+}
+
+:root[data-theme-tone="light"] #modal-settings .modal-actions,
+:root[data-theme-tone="light"] #modal-settings .settings-modal-footer {
+  background: rgba(15, 23, 42, 0.018);
+}
+
+/* Flush macOS Sequoia / Linear Settings Sections (Zero Nested Bento Boxes) */
+#settings-sec-profile,
+#settings-sec-audio,
+.theme-card,
+.settings-card,
+.ns-card {
+  border-radius: 0;
+  padding: 18px 0;
+  background: transparent !important;
+  border: 0;
+  border-bottom: 1px solid var(--studio-hairline);
+  box-shadow: none !important;
+}
+
+#modal-settings .avatar-picker--compact {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+#modal-settings .bg-custom-box {
+  padding: 12px 0 4px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--studio-hairline);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.theme-card-icon,
+.ns-card-icon {
+  display: none;
+}
+
+.settings-latency-badge {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  color: var(--text-muted) !important;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.screen-v22-gpu-dot {
+  box-shadow: none !important;
+}
+
+/* Architectural macOS Appearance Mini-Window Theme Tiles (zero color transition ghost frames) */
+.theme-preset-btn {
+  background: var(--control-bg);
+  border: 1px solid var(--studio-hairline);
+  color: var(--text-secondary);
+  box-shadow: none;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.theme-preset-btn:hover {
+  background: var(--control-bg-hover);
+  border-color: var(--studio-hairline-strong);
+  color: var(--text);
+}
+
+.theme-preset-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow:
+    inset 0 1px 0 var(--studio-specular-top),
+    0 0 0 1px var(--accent-border);
+}
+
+:root[data-theme-tone="light"] .theme-preset-btn {
+  color: #1e293b;
+  background: rgba(15, 23, 42, 0.048);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+:root[data-theme-tone="light"] .theme-preset-btn:hover {
+  color: #0f172a;
+  background: rgba(15, 23, 42, 0.085);
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+:root[data-theme-tone="light"] .theme-preset-btn.active {
+  color: #0f172a;
+  background: rgba(0, 113, 227, 0.11);
+  border-color: var(--accent);
+}
+
+:root[data-theme-tone="light"] .color-chip-picker {
+  color: #1e293b;
+  background: rgba(15, 23, 42, 0.055);
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+:root[data-theme-tone="light"] .color-chip-picker:hover {
+  color: #0f172a;
+  background: rgba(15, 23, 42, 0.095);
+  border-color: rgba(0, 113, 227, 0.36);
+}
+
+.theme-mini-window {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-theme-tone="light"] .theme-mini-window {
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+}
+
+.theme-mini-bar {
+  border-bottom-color: rgba(128, 128, 128, 0.18);
+}
+
+.theme-mini-accent {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
+}
+
+/* Flat Matte Accent & Avatar Swatches (Zero 3D Casino Bead Gloss) */
+.swatch {
+  background-image: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+:root[data-theme-tone="light"] .swatch {
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.swatch.selected {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 2px var(--surface-2),
+    0 0 0 3.5px var(--accent);
+}
+
+.preset-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--studio-hairline);
+  box-shadow: none;
+  transition: background 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+
+:root[data-theme-tone="light"] .preset-card {
+  background: rgba(15, 23, 42, 0.026);
+}
+
+.preset-card:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--studio-hairline-strong);
+}
+
+:root[data-theme-tone="light"] .preset-card:hover {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+.preset-card.selected {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  box-shadow: inset 0 1px 0 var(--studio-specular-top);
+}
+
+:root[data-theme-tone="light"] .preset-card.selected {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  box-shadow: inset 0 1px 0 var(--studio-specular-top);
+}
+
+.preset-fps,
+.preset-fps--60,
+.preset-rate {
+  background: var(--control-bg);
+  border-color: var(--studio-hairline);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme-tone="light"] .screen-v22-gpu-strip {
+  background: rgba(15, 23, 42, 0.03);
+  border-color: var(--studio-hairline);
+}
+
+:root[data-theme-tone="light"] .screen-v22-toggles {
+  background: rgba(15, 23, 42, 0.025);
+  border-color: var(--studio-hairline);
+}
+
+:root[data-theme-tone="light"] .screen-v22-toggle-row + .screen-v22-toggle-row {
+  border-top-color: var(--studio-hairline);
+}
+
+:root[data-theme-tone="light"] .screen-v22-toggle-row:hover {
+  background: rgba(15, 23, 42, 0.04);
+}
+
+/* ===========================================================================
+   8. CHAT MESSAGES, WAITING ROOM, APPROVALS, CREDITS & LIGHT MODE HARMONY
+   =========================================================================== */
+.channel-welcome-badge {
+  border-radius: 16px;
+  background: var(--control-bg);
+  border: 1px solid var(--studio-hairline-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: var(--text);
+}
+
+.msg-row {
+  border-radius: 10px;
+  transition: background 120ms ease;
+}
+
+.msg-row:hover {
+  background: rgba(255, 255, 255, 0.028);
+}
+
+:root[data-theme-tone="light"] .msg-row:hover {
+  background: rgba(15, 23, 42, 0.032);
+}
+
+.msg-actions {
+  border-radius: 10px;
+  background: var(--studio-dock);
+  border: 1px solid var(--studio-hairline-strong);
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.56);
+}
+
+.msg-file-card,
+.msg-audio-card {
+  border-radius: 14px;
+  background: var(--glass-well-soft);
+  border: 1px solid var(--studio-hairline-strong);
+  box-shadow: none;
+}
+
+/* Waiting Room, Approvals Popover & Knock Banner — Calibrated Liquid Glass */
+.room-approvals-panel,
+.room-knock-banner {
+  background:
+    linear-gradient(175deg, var(--studio-card-top) 0%, var(--studio-card-bot) 100%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--studio-hairline-strong);
+  box-shadow:
+    inset 0 1px 0 var(--studio-specular-top),
+    0 24px 64px -16px rgba(0, 0, 0, 0.72);
+}
+
+:root[data-theme-tone="light"] .room-approvals-panel,
+:root[data-theme-tone="light"] .room-knock-banner {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 20px 52px -16px rgba(15, 23, 42, 0.16);
+}
+
+.waiting-orb-ring {
+  border-color: var(--studio-hairline-strong);
+  background: radial-gradient(circle, var(--hover-fill) 0%, transparent 70%);
+}
+
+.waiting-orb-core {
+  color: var(--text);
+  background: var(--control-bg-hover);
+  border: 1px solid var(--studio-hairline-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 8px 20px -8px rgba(0, 0, 0, 0.45);
+}
+
+.waiting-kicker,
+.room-knock-banner-kicker {
+  color: var(--text-muted);
+}
+
+.waiting-room-name,
+.waiting-owner-line strong,
+.waiting-status-text,
+.room-knock-banner-name,
+.room-approvals-head-title strong,
+.room-approval-item-name {
+  color: var(--text);
+}
+
+.waiting-owner-line,
+.waiting-status-sub,
+.waiting-self-pill,
+.room-knock-banner-sub,
+.room-approvals-head-title span,
+.room-approvals-empty,
+.room-approval-item-meta {
+  color: var(--text-secondary);
+}
+
+.waiting-status-box,
+.waiting-self-pill,
+.room-approval-item {
+  background: var(--glass-well-soft);
+  border-color: var(--studio-hairline);
+}
+
+.room-approvals-head {
+  border-bottom-color: var(--studio-hairline);
+}
+
+#btn-room-approvals.has-pending {
+  color: var(--text);
+  border-color: var(--studio-hairline-strong);
+  background: var(--active-fill);
+  box-shadow: none;
+}
+
+#room-approvals-badge:not(.hidden) {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Credits Footer — Quiet Human Craftsmanship (Zero Spinning Beams / Shimmer Gimmicks) */
+.credits-orbit-ring,
+.credits-sheen-layer,
+.brand-badge::after,
+.credits-ig-link::before,
+.credits-name::after,
+.hub-credits-author strong::after {
+  display: none !important;
+  content: none !important;
+  animation: none !important;
+}
+
+#hub-credits {
+  margin-top: 6px;
+  padding: 14px 2px 0;
+  border: 0;
+  border-top: 1px solid var(--studio-hairline);
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#settings-credits {
+  padding: 16px 0 8px;
+  border: 0;
+  border-bottom: 0;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.credits-name,
+.hub-credits-author strong {
+  color: var(--text);
+  text-shadow: none;
+}
+
+.credits-portrait-link {
+  background: transparent;
+  padding: 0;
+  border: 1px solid var(--studio-hairline-strong);
+  box-shadow: none;
+}
+
+:root[data-theme-tone="light"] .credits-portrait-link {
+  background: transparent;
+  border: 1px solid var(--studio-hairline-strong);
+  box-shadow: none;
+}
+
+.credits-ig-link {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.credits-ig-link:hover,
+.credits-ig-link:focus-visible {
+  background: var(--hover-fill);
+  border-color: transparent;
+  color: var(--text);
+  box-shadow: none;
+}
+
+/* FIX D1: High-Density Frosted Soundboard Panel (Zero Room Avatar Distraction) */
+.sb-panel {
+  background: rgba(13, 14, 18, 0.97);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border-color: var(--studio-hairline-strong);
+  box-shadow:
+    inset 0 1px 0 var(--studio-specular-top),
+    0 24px 64px -16px rgba(0, 0, 0, 0.8);
+}
+
+:root[data-theme-tone="light"] .sb-panel {
+  background: rgba(250, 251, 254, 0.97);
+  box-shadow:
+    inset 0 1px 0 var(--studio-specular-top),
+    0 20px 52px -14px rgba(15, 23, 42, 0.18);
+}
+
+:root[data-theme-tone="light"] .sb-head {
+  border-bottom-color: rgba(15, 23, 42, 0.09);
+}
+
+:root[data-theme-tone="light"] .sb-head-title strong,
+:root[data-theme-tone="light"] .sb-instant-label,
+:root[data-theme-tone="light"] .sb-perm-copy strong {
+  color: #0f172a;
+}
+
+:root[data-theme-tone="light"] .sb-count-pill {
+  background: rgba(15, 23, 42, 0.065);
+  color: #334155;
+}
+
+:root[data-theme-tone="light"] .sb-vol-cluster {
+  background: rgba(15, 23, 42, 0.045);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+:root[data-theme-tone="light"] .sb-vol-val,
+:root[data-theme-tone="light"] .sb-instant-dur,
+:root[data-theme-tone="light"] .sb-perm-copy span,
+:root[data-theme-tone="light"] .sb-perm-state {
+  color: #475569;
+}
+
+.sb-search-wrap {
+  background: rgba(0, 0, 0, 0.3);
+  border-color: var(--studio-hairline-strong);
+}
+
+:root[data-theme-tone="light"] .sb-search-wrap {
+  background: rgba(255, 255, 255, 0.92);
+  color: #475569;
+}
+
+:root[data-theme-tone="light"] .sb-search-wrap input {
+  color: #0f172a;
+}
+
+.sb-pad {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.036);
+  border-color: var(--studio-hairline);
+  box-shadow: none;
+}
+
+:root[data-theme-tone="light"] .sb-pad {
+  background: rgba(15, 23, 42, 0.032);
+}
+
+.sb-pad:hover {
+  background: rgba(255, 255, 255, 0.075);
+  border-color: var(--studio-hairline-strong);
+}
+
+:root[data-theme-tone="light"] .sb-pad:hover {
+  background: rgba(15, 23, 42, 0.068);
+}
+
+/* ===========================================================================
+   9. NATIVE DE-AI WORKSPACES: WATCH PARTY, WHITEBOARD, NOTEPAD & MODERATION
+   =========================================================================== */
+
+/* Watch Party — Apple TV / QuickTime Liquid Glass Cinema Surface
+ * Keep active video playback free of full-viewport backdrop-filter so WebView2/Chromium D3D11
+ * hardware video overlays stay promoted without GPU readback stalls or mid-playback black frames. */
+.wp-panel {
+  background: #050608;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: box-shadow 180ms ease;
+}
+
+.wp-panel:has(#wp-empty:not(.hidden)) {
+  background:
+    radial-gradient(65% 42% at 50% 0%, rgba(255, 255, 255, 0.032) 0%, transparent 72%),
+    rgba(6, 7, 10, 0.88);
+  backdrop-filter: blur(30px) saturate(165%);
+  -webkit-backdrop-filter: blur(30px) saturate(165%);
+}
+
+:root[data-theme-tone="light"] .wp-panel:has(#wp-empty:not(.hidden)) {
+  background:
+    radial-gradient(65% 42% at 50% 0%, rgba(255, 255, 255, 0.72) 0%, transparent 74%),
+    rgba(244, 246, 250, 0.88);
+}
+
+.wp-panel.is-dragover::after {
+  content: 'Solte o vídeo aqui para assistir com a sala';
+  position: absolute;
+  inset: 14px 14px 92px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.34);
+  background: rgba(14, 16, 22, 0.74);
+  color: #f5f6fa;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  pointer-events: none;
+}
+
+:root[data-theme-tone="light"] .wp-panel.is-dragover::after {
+  border-color: rgba(15, 23, 42, 0.28);
+  background: rgba(255, 255, 255, 0.84);
+  color: #0f172a;
+}
+
+/* Real Cinema Fullscreen: zero bottom dock padding + smooth auto-hiding floating chrome
+   (no backdrop-filter over fullscreen video so Windows D3D11 keeps hardware overlay promoted!) */
+.wp-panel:fullscreen,
+.wp-panel.is-wp-fullscreen {
+  padding-bottom: 0 !important;
+  background: #000000 !important;
+}
+
+/* Escape .voice-stage isolation: isolate stacking context in Desktop / fallback fullscreen */
+.voice-stage:has(.wp-panel.is-wp-fullscreen),
+.voice-stage:has(.screen-theater.is-theater-fullscreen) {
+  z-index: var(--z-fullscreen, 9999);
+  isolation: auto;
+}
+
+.wp-panel.is-wp-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+}
+
+.wp-panel:fullscreen .wp-stage,
+.wp-panel.is-wp-fullscreen .wp-stage {
+  background: #000000;
+}
+
+.wp-panel:fullscreen .wp-topbar,
+.wp-panel.is-wp-fullscreen .wp-topbar {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  z-index: 12;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(16, 17, 22, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 14px 36px -12px rgba(0, 0, 0, 0.72);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: opacity 220ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wp-panel:fullscreen .wp-controls-bar,
+.wp-panel.is-wp-fullscreen .wp-controls-bar {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 12;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(16, 17, 22, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 16px 40px -12px rgba(0, 0, 0, 0.78);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: opacity 220ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wp-panel:fullscreen.is-fs-idle,
+.wp-panel.is-wp-fullscreen.is-fs-idle {
+  cursor: none;
+}
+
+.wp-panel:fullscreen.is-fs-idle .wp-topbar,
+.wp-panel.is-wp-fullscreen.is-fs-idle .wp-topbar {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+
+.wp-panel:fullscreen.is-fs-idle .wp-controls-bar,
+.wp-panel.is-wp-fullscreen.is-fs-idle .wp-controls-bar {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+.wp-topbar {
+  min-height: 48px;
+  padding: 8px 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(24, 26, 32, 0.76) 0%,
+    rgba(16, 17, 22, 0.68) 100%
+  );
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  flex-wrap: nowrap;
+}
+
+:root[data-theme-tone="light"] .wp-panel:not(:fullscreen):not(.is-wp-fullscreen) .wp-topbar {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(248, 249, 252, 0.76) 100%
+  );
+  border-bottom-color: rgba(15, 23, 42, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+.wp-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.wp-live-pill {
+  font-size: 11px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  padding: 2px 8px;
+  background: rgba(220, 38, 38, 0.14);
+  border-color: rgba(220, 38, 38, 0.28);
+  color: #f87171;
+}
+
+:root[data-theme-tone="light"] .wp-live-pill {
+  color: #dc2626;
+}
+
+.wp-live-dot {
+  animation: none;
+}
+
+.wp-end-btn {
+  color: var(--danger-text, #f87171);
+}
+
+:root[data-theme-tone="light"] .wp-end-btn {
+  color: #dc2626;
+}
+
+.wp-stage {
+  background: #000000;
+}
+
+:root[data-theme-tone="light"] .wp-stage:has(#wp-empty:not(.hidden)) {
+  background: transparent;
+}
+
+.wp-empty {
+  background: linear-gradient(
+    180deg,
+    rgba(28, 30, 38, 0.56) 0%,
+    rgba(16, 17, 22, 0.48) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 20px 44px -18px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  padding: 28px 26px;
+  max-width: 360px;
+}
+
+:root[data-theme-tone="light"] .wp-empty {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(247, 248, 252, 0.76) 100%
+  );
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 18px 40px -18px rgba(15, 23, 42, 0.18);
+}
+
+.wp-empty-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+:root[data-theme-tone="light"] .wp-empty-icon {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.wp-controls-bar {
+  padding: 8px 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(24, 26, 32, 0.78) 0%,
+    rgba(16, 17, 22, 0.72) 100%
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+}
+
+:root[data-theme-tone="light"] .wp-panel:not(:fullscreen):not(.is-wp-fullscreen) .wp-controls-bar {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(247, 248, 252, 0.78) 100%
+  );
+  border-top-color: rgba(15, 23, 42, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+.wp-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 9px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  transition:
+    background 130ms ease,
+    border-color 130ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wp-ctrl-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+}
+
+:root[data-theme-tone="light"] .wp-ctrl-btn:hover:not(:disabled) {
+  background: rgba(15, 23, 42, 0.065);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.wp-ctrl-btn:active:not(:disabled) {
+  transform: scale(0.93);
+}
+
+.wp-ctrl-btn--play {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: var(--text);
+}
+
+:root[data-theme-tone="light"] .wp-ctrl-btn--play {
+  background: rgba(15, 23, 42, 0.075);
+  border-color: rgba(15, 23, 42, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* =========================================================================
+   Whiteboard — Apple Freeform / Figma Studio Liquid Glass (Floating Chrome)
+   ========================================================================= */
+@keyframes wb-panel-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes wb-glass-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes notepad-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* FIX D1: Strictly OPAQUE Whiteboard Precision Canvas (ZERO avatar/voice-card bleed) */
+.wb-panel {
+  background-color: #0d0f13;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: center center;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: wb-panel-reveal 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:root[data-theme-tone="light"] .wb-panel {
+  background-color: #f5f6f9;
+  background-image: radial-gradient(circle, rgba(15, 23, 42, 0.075) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: center center;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Infinite canvas fills 100% of stage so artwork glides smoothly underneath frosted floating bars */
+.wb-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.wb-topbar {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  z-index: 8;
+  min-height: 44px;
+  padding: 6px 10px 6px 14px;
+  gap: 8px;
+  border-radius: 15px;
+  background: linear-gradient(
+    180deg,
+    rgba(24, 26, 33, 0.84) 0%,
+    rgba(16, 18, 23, 0.78) 100%
+  );
+  border: 1px solid var(--studio-hairline-strong);
+  box-shadow:
+    inset 0 1px 0 var(--studio-specular-top),
+    0 12px 32px -12px rgba(0, 0, 0, 0.62),
+    0 2px 6px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  flex-wrap: nowrap;
+}
+
+:root[data-theme-tone="light"] .wb-topbar {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(248, 249, 252, 0.82) 100%
+  );
+  border-color: rgba(15, 23, 42, 0.11);
+  color: #0f172a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04),
+    0 10px 28px -10px rgba(15, 23, 42, 0.16),
+    0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+:root[data-theme-tone="light"] .wb-head-title {
+  color: #0f172a;
+}
+
+:root[data-theme-tone="light"] .wb-zoom-label,
+:root[data-theme-tone="light"] .wb-head-act,
+:root[data-theme-tone="light"] .wb-tool-btn:not(.active) {
+  color: #334155;
+}
+
+.wb-head-left {
+  gap: 8px;
+  min-width: 0;
+}
+
+.wb-head-title {
+  font-size: 13.5px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+}
+
+.wb-meta-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 520;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+:root[data-theme-tone="light"] .wb-meta-pill {
+  border-color: rgba(15, 23, 42, 0.08);
+  background: rgba(15, 23, 42, 0.045);
+}
+
+.wb-meta-pill.hidden {
+  display: none;
+}
+
+.wb-top-actions {
+  gap: 3px;
+  flex-wrap: nowrap;
+}
+
+.wb-zoom-cluster {
+  height: 28px;
+  padding: 0 3px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+:root[data-theme-tone="light"] .wb-zoom-cluster {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.wb-head-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: rgba(255, 255, 255, 0.11);
+  flex-shrink: 0;
+}
+
+:root[data-theme-tone="light"] .wb-head-sep {
+  background: rgba(15, 23, 42, 0.1);
+}
+
+.wb-head-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 8px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans, inherit);
+  font-size: 12px;
+  font-weight: 530;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-head-act:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+}
+
+:root[data-theme-tone="light"] .wb-head-act:hover {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.wb-head-act:active {
+  transform: scale(0.94);
+}
+
+.wb-head-act--danger:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger-border, rgba(229, 72, 77, 0.3));
+  color: var(--danger-text, #f87171);
+}
+
+:root[data-theme-tone="light"] .wb-head-act--danger:hover {
+  color: #dc2626;
+}
+
+/* Floating Liquid Glass Inline Text Editor on Canvas */
+.wb-text-overlay {
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: linear-gradient(
+    180deg,
+    rgba(24, 26, 33, 0.88) 0%,
+    rgba(16, 18, 23, 0.84) 100%
+  );
+  border: 1px solid var(--studio-hairline-strong);
+  box-shadow:
+    inset 0 1px 0 var(--studio-specular-top),
+    0 14px 32px -8px rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  animation: wb-glass-pop 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:root[data-theme-tone="light"] .wb-text-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(247, 248, 252, 0.86) 100%
+  );
+  border-color: rgba(15, 23, 42, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 12px 28px -8px rgba(15, 23, 42, 0.18);
+}
+
+/* Floating Liquid Glass Tool Island */
+.wb-toolbar {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  padding: 6px 10px;
+  gap: 8px;
+  margin: 0;
+  border-radius: 18px;
+  background: linear-gradient(
+    180deg,
+    rgba(26, 28, 35, 0.86) 0%,
+    rgba(17, 19, 24, 0.8) 100%
+  );
+  border: 1px solid var(--studio-hairline-strong);
+  box-shadow:
+    inset 0 1px 0 var(--studio-specular-top),
+    0 18px 42px -12px rgba(0, 0, 0, 0.72),
+    0 4px 12px -2px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.wb-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+:root[data-theme-tone="light"] .wb-toolbar {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(246, 248, 252, 0.74) 100%
+  );
+  border-color: rgba(15, 23, 42, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04),
+    0 16px 38px -12px rgba(15, 23, 42, 0.2),
+    0 3px 10px -2px rgba(15, 23, 42, 0.08);
+}
+
+.wb-tool-group {
+  flex-wrap: nowrap;
+  gap: 3px;
+}
+
+.wb-tool-sep {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+}
+
+:root[data-theme-tone="light"] .wb-tool-sep {
+  background: rgba(15, 23, 42, 0.1);
+}
+
+/* Tactile icon-only tool pills with crisp spring micro-physics */
+.wb-tool-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 10px;
+  flex-shrink: 0;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    box-shadow 160ms ease,
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-tool-btn span {
+  display: none;
+}
+
+.wb-tool-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+:root[data-theme-tone="light"] .wb-tool-btn:hover {
+  background: rgba(15, 23, 42, 0.065);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.wb-tool-btn:active {
+  transform: scale(0.92);
+}
+
+.wb-tool-btn.active {
+  background: var(--accent);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: var(--accent-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 4px 12px -2px rgba(0, 0, 0, 0.36);
+  transform: translateY(-0.5px);
+}
+
+:root[data-theme-tone="light"] .wb-tool-btn.active {
+  border-color: rgba(15, 23, 42, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 4px 12px -2px rgba(15, 23, 42, 0.26);
+}
+
+.wb-color-group {
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 0 2px;
+}
+
+/* Flat Architectural Matte Pigment Swatches (Zero 3D Glossy Bead Shine) */
+.wb-color-swatch {
+  width: 18px;
+  height: 18px;
+  background-image: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: none;
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 140ms ease,
+    box-shadow 150ms ease;
+}
+
+.wb-color-swatch:hover {
+  transform: scale(1.12);
+}
+
+.wb-color-swatch:active {
+  transform: scale(0.94);
+}
+
+.wb-color-swatch.active {
+  transform: scale(1.1);
+  border-color: transparent;
+  box-shadow:
+    0 0 0 2px #14161c,
+    0 0 0 3.5px var(--accent);
+}
+
+:root[data-theme-tone="light"] .wb-color-swatch {
+  border-color: rgba(15, 23, 42, 0.16);
+  box-shadow: none;
+}
+
+:root[data-theme-tone="light"] .wb-color-swatch.active {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 2px #f5f6f9,
+    0 0 0 3.5px var(--accent);
+}
+
+.wb-width-group {
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.wb-width-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-width-btn:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+:root[data-theme-tone="light"] .wb-width-btn:hover {
+  background: rgba(15, 23, 42, 0.065);
+}
+
+.wb-width-btn:active {
+  transform: scale(0.9);
+}
+
+.wb-width-btn.active {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.wb-width-btn.active span {
+  background: var(--wb-active-ink, var(--text));
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+:root[data-theme-tone="light"] .wb-width-btn.active {
+  background: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 23, 42, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+:root[data-theme-tone="light"] .wb-color-swatch[data-wb-color="#f8fafc"] {
+  background: #0f172a;
+}
+
+/* =========================================================================
+   Shared Notepad — Apple Notes / Craft Sculpted Liquid Glass Sheet
+   ========================================================================= */
+.notepad-panel {
+  width: 348px;
+  max-width: 92vw;
+  margin: 10px 10px 10px 0;
+  border-radius: 18px;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 24, 30, 0.84) 0%,
+    rgba(14, 15, 20, 0.8) 100%
+  );
+  border: 1px solid var(--studio-hairline-strong);
+  box-shadow:
+    inset 0 1px 0 var(--studio-specular-top),
+    -14px 12px 42px -14px rgba(0, 0, 0, 0.64),
+    0 4px 14px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  overflow: hidden;
+  animation: notepad-sheet-in 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:root[data-theme-tone="light"] .notepad-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(247, 248, 252, 0.84) 100%
+  );
+  border-color: rgba(15, 23, 42, 0.11);
+  color: #0f172a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 1px 0 0 rgba(255, 255, 255, 0.8),
+    -12px 10px 36px -14px rgba(15, 23, 42, 0.18),
+    0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+:root[data-theme-tone="light"] .notepad-title-input,
+:root[data-theme-tone="light"] .notepad-textarea {
+  color: #0f172a;
+}
+
+:root[data-theme-tone="light"] .notepad-tool-btn,
+:root[data-theme-tone="light"] .notepad-editor-pill,
+:root[data-theme-tone="light"] .notepad-footer {
+  color: #334155;
+}
+
+@media (max-width: 900px) {
+  .notepad-panel {
+    margin: 0;
+    border-right: 0;
+  }
+}
+
+.notepad-head {
+  min-height: 48px;
+  padding: 9px 11px 9px 14px;
+  background: rgba(255, 255, 255, 0.025);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme-tone="light"] .notepad-head {
+  background: rgba(255, 255, 255, 0.42);
+  border-bottom-color: rgba(15, 23, 42, 0.075);
+}
+
+.notepad-live-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #2eb86b;
+  box-shadow: none;
+  flex-shrink: 0;
+  opacity: 0.88;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.notepad-panel.is-syncing .notepad-live-dot {
+  opacity: 1;
+  transform: scale(1.15);
+  box-shadow: none;
+}
+
+.notepad-title-input {
+  font-size: 13.5px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: background 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.notepad-title-input:hover:not(:focus) {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+:root[data-theme-tone="light"] .notepad-title-input:hover:not(:focus) {
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.notepad-title-input:focus {
+  background: rgba(255, 255, 255, 0.075);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme-tone="light"] .notepad-title-input:focus {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 23, 42, 0.18);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+}
+
+.notepad-toolbar {
+  justify-content: space-between;
+  padding: 6px 10px;
+  gap: 6px;
+  flex-wrap: nowrap;
+  background: rgba(255, 255, 255, 0.015);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+:root[data-theme-tone="light"] .notepad-toolbar {
+  background: rgba(15, 23, 42, 0.018);
+  border-bottom-color: rgba(15, 23, 42, 0.065);
+}
+
+.notepad-toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme-tone="light"] .notepad-toolbar-group {
+  background: rgba(15, 23, 42, 0.038);
+  border-color: rgba(15, 23, 42, 0.075);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+.notepad-toolbar-group--right {
+  margin-left: auto;
+}
+
+.notepad-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 26px;
+  min-width: 26px;
+  padding: 0 7px;
+  border-radius: 7.5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 530;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background 130ms ease,
+    border-color 130ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.notepad-tool-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+}
+
+:root[data-theme-tone="light"] .notepad-tool-btn:hover {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.notepad-tool-btn:active {
+  transform: scale(0.93);
+}
+
+.notepad-tool-btn--danger {
+  margin-left: 0;
+  color: var(--text-muted);
+  border-color: transparent;
+}
+
+.notepad-tool-btn--danger:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger-border, rgba(229, 72, 77, 0.28));
+  color: var(--danger-text, #f87171);
+}
+
+:root[data-theme-tone="light"] .notepad-tool-btn--danger:hover {
+  color: #dc2626;
+}
+
+.notepad-editors-bar {
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+:root[data-theme-tone="light"] .notepad-editors-bar {
+  background: rgba(15, 23, 42, 0.025);
+  border-bottom-color: rgba(15, 23, 42, 0.06);
+}
+
+.notepad-editor-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+}
+
+:root[data-theme-tone="light"] .notepad-editor-pill {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(15, 23, 42, 0.09);
+}
+
+.notepad-editor-wrap {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.14) 0%,
+    rgba(0, 0, 0, 0.04) 24%,
+    transparent 100%
+  );
+  transition: box-shadow 180ms ease;
+}
+
+.notepad-editor-wrap:focus-within {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme-tone="light"] .notepad-editor-wrap {
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.022) 0%,
+    rgba(255, 255, 255, 0.25) 100%
+  );
+}
+
+.notepad-textarea {
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif);
+  font-size: 13.5px;
+  line-height: 1.7;
+  letter-spacing: -0.005em;
+  padding: 16px 16px 20px;
+  caret-color: var(--text);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .notepad-textarea {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  }
+
+  :root[data-theme-tone="light"] .notepad-textarea {
+    scrollbar-color: rgba(15, 23, 42, 0.16) transparent;
+  }
+}
+
+.notepad-textarea::-webkit-scrollbar {
+  width: 5px;
+}
+
+.notepad-textarea::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.notepad-textarea::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.notepad-textarea::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+.notepad-textarea::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+:root[data-theme-tone="light"] .notepad-textarea::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.14);
+}
+
+.notepad-remote-caret-flag {
+  padding: 2px 6px;
+  border-radius: 6px 6px 6px 2px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 4px 12px rgba(0, 0, 0, 0.32);
+}
+
+.notepad-footer {
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.02);
+  border-top: 1px solid rgba(255, 255, 255, 0.075);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+:root[data-theme-tone="light"] .notepad-footer {
+  background: rgba(255, 255, 255, 0.45);
+  border-top-color: rgba(15, 23, 42, 0.075);
+}
+
+/* Preserve toast z-index without overriding @ux-motion responsive top offsets */
+.toast-container {
+  z-index: var(--z-toast, 300);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-panel,
+  .wb-text-overlay,
+  .notepad-panel {
+    animation: none;
+  }
+}
+
+/* Flush Members Moderation Section (No Card Box Around Single Button) */
+.owner-mod-bar {
+  padding: 2px 4px 12px;
+  margin-bottom: 8px;
+  border-radius: 0;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--studio-hairline) !important;
+  box-shadow: none !important;
+}
+
+.owner-mod-crown-dot {
+  display: none;
+}
+
+/* Light Theme Owner Moderation & Switch Polish */
+:root[data-theme-tone="light"] .sb-perm-bar {
+  background: rgba(15, 23, 42, 0.03);
+  border-color: var(--studio-hairline);
+}
+
+:root[data-theme-tone="light"] .owner-mod-pill-btn:not(.owner-mod-pill-btn--danger),
+:root[data-theme-tone="light"] .member-mod-btn:not(.member-mod-btn--danger) {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: var(--studio-hairline);
+  color: var(--text);
+}
+
+:root[data-theme-tone="light"] .owner-mod-pill-btn:not(.owner-mod-pill-btn--danger):hover,
+:root[data-theme-tone="light"] .member-mod-btn:not(.member-mod-btn--danger):hover {
+  background: rgba(15, 23, 42, 0.095);
+  border-color: var(--studio-hairline-strong);
+}
+
+:root[data-theme-tone="light"] .owner-mod-pill-btn--danger,
+:root[data-theme-tone="light"] .member-mod-btn--danger {
+  background: rgba(220, 38, 38, 0.09);
+  border-color: rgba(220, 38, 38, 0.24);
+  color: #dc2626;
+}
+
+:root[data-theme-tone="light"] .owner-mod-pill-btn--danger:hover,
+:root[data-theme-tone="light"] .member-mod-btn--danger:hover {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: rgba(220, 38, 38, 0.36);
+  color: #b91c1c;
+}
+
+:root[data-theme-tone="light"] .sb-perm-switch {
+  background: rgba(15, 23, 42, 0.16);
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+/* Sleek Floating Toast Pills (Calibrated Liquid Glass, Zero Neon Dot Bloom) */
+.toast {
+  border-radius: 999px;
+  padding: 9px 15px;
+  background: var(--studio-dock);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--studio-hairline-strong);
+  box-shadow:
+    inset 0 1px 0 var(--studio-specular-top),
+    0 14px 36px -10px rgba(0, 0, 0, 0.72);
+}
+
+:root[data-theme-tone="light"] .toast {
+  box-shadow:
+    inset 0 1px 0 var(--studio-specular-top),
+    0 12px 32px -10px rgba(15, 23, 42, 0.16);
+}
+
+.toast::before {
+  width: 5px;
+  height: 5px;
+  box-shadow: none;
+}
+
+/* Clean Audio Player Play Button */
+.msg-audio-play {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Tabular Numerals for Technical Readouts */
+.self-mic-row,
+.wp-time,
+.sb-header-count,
+.np-meta,
+.member-section-title,
+.diag-chip {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Theater Mode 60fps GPU Guard */
+.voice-stage.has-theater .voice-controls-bar,
+body.theater-active .voice-controls-bar,
+body.theater-active .topbar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Progressive Fallbacks: @supports & prefers-reduced-transparency */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar,
+  .room-hub-card,
+  .room-waiting-card,
+  .room-approvals-panel,
+  .room-knock-banner,
+  .modal,
+  .voice-card:not(.voice-card--live):not(.voice-card--camera),
+  .voice-controls-bar,
+  .toast,
+  .sb-panel,
+  .notepad-panel,
+  .wb-topbar,
+  .wb-toolbar,
+  .wb-text-overlay {
+    background: var(--surface-2);
+    border-color: var(--studio-hairline-strong);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .topbar,
+  .room-hub-card,
+  .room-waiting-card,
+  .room-approvals-panel,
+  .room-knock-banner,
+  .modal,
+  .modal-backdrop,
+  .voice-card,
+  .voice-controls-bar,
+  .toast,
+  .sb-panel,
+  .notepad-panel,
+  .wb-topbar,
+  .wb-toolbar,
+  .wb-text-overlay,
+  .wp-topbar,
+  .wp-controls-bar,
+  .wp-empty {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .topbar,
+  .room-hub-card,
+  .room-waiting-card,
+  .room-approvals-panel,
+  .room-knock-banner,
+  .modal,
+  .voice-card:not(.voice-card--live):not(.voice-card--camera),
+  .voice-controls-bar,
+  .toast,
+  .sb-panel,
+  .notepad-panel,
+  .wb-topbar,
+  .wb-toolbar,
+  .wb-text-overlay {
+    background: var(--surface-2);
+  }
+}
+
+/* Performance Mode & Auto Game Mode Clean Fallbacks */
+:root[data-perf-mode="low"] .topbar,
+:root[data-perf-mode="low"] .room-hub-card,
+:root[data-perf-mode="low"] .room-waiting-card,
+:root[data-perf-mode="low"] .room-approvals-panel,
+:root[data-perf-mode="low"] .room-knock-banner,
+:root[data-perf-mode="low"] .modal,
+:root[data-perf-mode="low"] .modal-backdrop,
+:root[data-perf-mode="low"] .voice-card,
+:root[data-perf-mode="low"] .voice-controls-bar,
+:root[data-perf-mode="low"] .toast,
+:root[data-perf-mode="low"] .sb-panel,
+:root[data-perf-mode="low"] .notepad-panel,
+:root[data-perf-mode="low"] .wb-topbar,
+:root[data-perf-mode="low"] .wb-toolbar,
+:root[data-perf-mode="low"] .wb-text-overlay,
+body.perf-mode .topbar,
+body.perf-mode .room-hub-card,
+body.perf-mode .room-waiting-card,
+body.perf-mode .room-approvals-panel,
+body.perf-mode .room-knock-banner,
+body.perf-mode .modal,
+body.perf-mode .modal-backdrop,
+body.perf-mode .voice-card,
+body.perf-mode .voice-controls-bar,
+body.perf-mode .toast,
+body.perf-mode .sb-panel,
+body.perf-mode .notepad-panel,
+body.perf-mode .wb-topbar,
+body.perf-mode .wb-toolbar,
+body.perf-mode .wb-text-overlay {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:root[data-perf-mode="low"] .voice-stage,
+body.perf-mode .voice-stage {
+  background: var(--bg);
+}

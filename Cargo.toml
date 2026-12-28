@@ -1,0 +1,59 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/core",
+  "crates/network",
+  "apps/desktop/src-tauri",
+]
+
+[workspace.package]
+version = "2.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["RiDisc Contributors"]
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "signal"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+rand = "0.8"
+sha2 = "0.10"
+hmac = "0.12"
+pbkdf2 = { version = "0.12", features = ["simple"] }
+aes-gcm = "0.10"
+hex = "0.4"
+base64 = "0.22"
+bs58 = "0.5"
+rusqlite = { version = "0.32", features = ["bundled"] }
+futures = "0.3"
+sysinfo = "0.32"
+
+[profile.release]
+opt-level = "s"
+lto = false
+codegen-units = 16
+incremental = true
+panic = "abort"
+strip = true
+
+[profile.release.package.ridisc-desktop]
+opt-level = 3
+
+[profile.release.package.ridisc-core]
+opt-level = 3
+
+[profile.release.package.ridisc-network]
+opt-level = 3
+
+# Production distribution profile (use via --profile dist or `npm run pub:exe:full`):
+# Thin LTO + single codegen unit yields ~25-35% smaller binary and faster SIMD/RTP/crypto hot paths.
+[profile.dist]
+inherits = "release"
+lto = "thin"
+codegen-units = 1
+incremental = false

@@ -1,0 +1,41 @@
+{
+  "name": "@ridisc/platform",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./desktop": {
+      "types": "./dist/desktop.d.ts",
+      "import": "./src/desktop.ts",
+      "default": "./dist/desktop.js"
+    },
+    "./web": {
+      "types": "./dist/web.d.ts",
+      "import": "./src/web.ts",
+      "default": "./dist/web.js"
+    }
+  },
+  "dependencies": {
+    "@chainsafe/libp2p-noise": "^17.0.0",
+    "@chainsafe/libp2p-yamux": "^8.0.1",
+    "@libp2p/circuit-relay-v2": "^4.2.19",
+    "@libp2p/crypto": "^5.2.1",
+    "@libp2p/identify": "^4.1.20",
+    "@libp2p/webrtc": "^7.0.4",
+    "@libp2p/websockets": "^10.1.27",
+    "@multiformats/multiaddr": "^13.0.3",
+    "@ridisc/protocol": "*",
+    "libp2p": "^3.5.3"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit"
+  }
+}

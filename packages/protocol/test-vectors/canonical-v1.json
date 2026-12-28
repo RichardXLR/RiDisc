@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "identity": {
+    "seedHex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+    "publicKeyHex": "79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664",
+    "peerId": "12D3KooWJ1TsijH7H5F74hfAD5XishQz3sxrmAtVY37GtNd9CqYf"
+  },
+  "canonical": {
+    "input": {
+      "z": true,
+      "a": 42,
+      "nested": {
+        "b": "Olá RiDisc 🚀",
+        "a": null,
+        "arr": [
+          3,
+          "x",
+          false
+        ]
+      },
+      "empty": ""
+    },
+    "expectedJson": "{\"a\":42,\"empty\":\"\",\"nested\":{\"a\":null,\"arr\":[3,\"x\",false],\"b\":\"Olá RiDisc 🚀\"},\"z\":true}",
+    "expectedUtf8Hex": "7b2261223a34322c22656d707479223a22222c226e6573746564223a7b2261223a6e756c6c2c22617272223a5b332c2278222c66616c73655d2c2262223a224f6cc3a12052694469736320f09f9a80227d2c227a223a747275657d"
+  },
+  "signedInvite": {
+    "payload": {
+      "version": 1,
+      "issuerPeerId": "12D3KooWJ1TsijH7H5F74hfAD5XishQz3sxrmAtVY37GtNd9CqYf",
+      "issuerPublicKeyHex": "79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664",
+      "issuerName": "Alice",
+      "addrs": [
+        "/ip4/127.0.0.1/udp/4001/quic-v1",
+        "/ip4/192.168.1.10/tcp/4001"
+      ],
+      "communityId": "comm_demo_01",
+      "communityName": "Equipe RiDisc",
+      "issuedAt": 1760000000000,
+      "expiresAt": 1760604800000
+    },
+    "signingBytesUtf8": "ridisc:invite:v1\n{\"addrs\":[\"/ip4/127.0.0.1/udp/4001/quic-v1\",\"/ip4/192.168.1.10/tcp/4001\"],\"communityId\":\"comm_demo_01\",\"communityName\":\"Equipe RiDisc\",\"expiresAt\":1760604800000,\"issuedAt\":1760000000000,\"issuerName\":\"Alice\",\"issuerPeerId\":\"12D3KooWJ1TsijH7H5F74hfAD5XishQz3sxrmAtVY37GtNd9CqYf\",\"issuerPublicKeyHex\":\"79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664\",\"version\":1}",
+    "signatureHex": "578b3a56ee402f7ff1e072a29178d1841693d353a3994ad8142e68fa95586712811dee41fc0ef282b79a1ee08699477c02acf261483e18f86a2afa5496cd8000",
+    "inviteCode": "ridisc://invite/eyJhZGRycyI6WyIvaXA0LzEyNy4wLjAuMS91ZHAvNDAwMS9xdWljLXYxIiwiL2lwNC8xOTIuMTY4LjEuMTAvdGNwLzQwMDEiXSwiY29tbXVuaXR5SWQiOiJjb21tX2RlbW9fMDEiLCJjb21tdW5pdHlOYW1lIjoiRXF1aXBlIFJpRGlzYyIsImV4cGlyZXNBdCI6MTc2MDYwNDgwMDAwMCwiaXNzdWVkQXQiOjE3NjAwMDAwMDAwMDAsImlzc3Vlck5hbWUiOiJBbGljZSIsImlzc3VlclBlZXJJZCI6IjEyRDNLb29XSjFUc2lqSDdINUY3NGhmQUQ1WGlzaFF6M3N4cm1BdFZZMzdHdE5kOUNxWWYiLCJpc3N1ZXJQdWJsaWNLZXlIZXgiOiI3OWI1NTYyZThmZTY1NGY5NDA3OGIxMTJlOGE5OGJhNzkwMWY4NTNhZTY5NWJlZDdlMGUzOTEwYmFkMDQ5NjY0Iiwic2lnbmF0dXJlSGV4IjoiNTc4YjNhNTZlZTQwMmY3ZmYxZTA3MmEyOTE3OGQxODQxNjkzZDM1M2EzOTk0YWQ4MTQyZTY4ZmE5NTU4NjcxMjgxMWRlZTQxZmMwZWYyODJiNzlhMWVlMDg2OTk0NzdjMDJhY2YyNjE0ODNlMThmODZhMmFmYTU0OTZjZDgwMDAiLCJ2ZXJzaW9uIjoxfQ"
+  },
+  "signedChatEvent": {
+    "body": {
+      "version": 1,
+      "eventId": "evt_test_0001",
+      "kind": "chat_message",
+      "communityId": "comm_demo_01",
+      "channelId": "geral",
+      "authorPeerId": "12D3KooWJ1TsijH7H5F74hfAD5XishQz3sxrmAtVY37GtNd9CqYf",
+      "authorPublicKeyHex": "79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664",
+      "ts": 1760000123456,
+      "payload": {
+        "id": "msg_test_0001",
+        "toPeerId": null,
+        "name": "Alice",
+        "color": "#5865f2",
+        "avatar": null,
+        "text": "Olá rede P2P descentralizada! 🚀",
+        "image": null,
+        "audio": null,
+        "file": null,
+        "replyTo": null
+      }
+    },
+    "signingBytesUtf8": "ridisc:event:v1\n{\"authorPeerId\":\"12D3KooWJ1TsijH7H5F74hfAD5XishQz3sxrmAtVY37GtNd9CqYf\",\"authorPublicKeyHex\":\"79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664\",\"channelId\":\"geral\",\"communityId\":\"comm_demo_01\",\"eventId\":\"evt_test_0001\",\"kind\":\"chat_message\",\"payload\":{\"audio\":null,\"avatar\":null,\"color\":\"#5865f2\",\"file\":null,\"id\":\"msg_test_0001\",\"image\":null,\"name\":\"Alice\",\"replyTo\":null,\"text\":\"Olá rede P2P descentralizada! 🚀\",\"toPeerId\":null},\"ts\":1760000123456,\"version\":1}",
+    "signatureHex": "f8346533cefb80e22bede053060f05106bb075eca9f98cdc4fe67a46fa5ca8c0124a15b72fd76e67ece325caef63a643b689895662e7d34a7dbd593211bf1c01"
+  },
+  "passwordRoom": {
+    "password": "sala-secreta-ridisc-2026",
+    "roomId": "pw_38937b715ab401fa40fb4d802008f633",
+    "gossipTopic": "/ridisc/room/v1/459ab0786785de29e3d451813fe0e89b13d18f8964dcabba85cfdb3c59506af1",
+    "roomKeyHex": "7a3d81dca282337e05e489274f8c7fe0cfb495e2a803d4c66744c96eef4571c3"
+  },
+  "encryptedBackup": {
+    "password": "backup-pass-123!",
+    "backup": {
+      "version": 1,
+      "kdf": "PBKDF2-HMAC-SHA256",
+      "iterations": 10000,
+      "cipher": "AES-256-GCM",
+      "saltHex": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "nonceHex": "102030405060708090a0b0c0",
+      "ciphertextHex": "fe8cc4f9e2a61eaa3c0fb5f834594a287b4f4030376ca3f19b40ec29eecb1ce2b02a36ceff406f4ef1c0bf14679dcf71bf873b3fb2e3572d2c188aa818a956f5e16815380b8dd5946b8002d5169a9c280f3a38cf1d93614bcce134c9a37b37c9ae13b805c47104cb041659af2c00533dffff6333df84dd6cf7e90c7f4c6ffa0ca1f7192d227bb4786873b769f217d52b8b98207df660a6745177f47704b9cbe63aa0bcda67fb1372d239971ca9646342e85d1d630e64d79e8b6a650904e7d573e2f13911cad1a42597b493bdd82f7f4f9523589f1d9ddd106da98665149c1435f19b9a70e798c92540c3dfad9a5999ce0fed7dfb9d371eb933e346e3050eee354e154e4401ecee739b5a37b0bb56406f02e75f5f80a8245cd34ec101f8e69edd71a1064f7281c03267e0179cf5c8889f5cfb2415b32b8be2e58dbcb35a8632b05c84e71279f3e02b39318fce3c6bab4e5d753eaa7cdc2eb6e448174769abcc86916e1f2b58d8fd2a46bdaec91be92b933a43b80431ca87f822d38cadfc707d435ad46456bdbba8166552ba6f222a1e7d01026931c7cfbf09992921964cfa9113ab78e47f0166922b73cbd2d4cbf7bcf17639da9c5d7ccc981631fbcf4a204c2bafdf1c4b07926fd3bef9b67a0fdbbd56ded3abe0ba298fa0b4d6391bbbcf8923b2df326a47e529d4",
+      "peerId": "12D3KooWJ1TsijH7H5F74hfAD5XishQz3sxrmAtVY37GtNd9CqYf",
+      "publicKeyHex": "79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664",
+      "createdAt": 1760000000000
+    }
+  }
+}

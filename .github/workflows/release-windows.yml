@@ -1,0 +1,283 @@
+name: Release Windows Desktop (SignPath)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      signing_policy:
+        description: 'SignPath signing policy (release-signing, test-signing, or unsigned)'
+        required: false
+        default: 'release-signing'
+        type: choice
+        options:
+          - release-signing
+          - test-signing
+          - unsigned
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-sign-windows:
+    name: Build, Sign (SignPath) & Release Windows Desktop
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry & build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: ${{ runner.os }}-cargo-release-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-release-
+
+      - name: Detect SignPath configuration
+        id: signpath_cfg
+        shell: pwsh
+        env:
+          HAS_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+          ORG_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG || 'ridisc' }}
+          DEFAULT_POLICY: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          ARTIFACT_CFG: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG || 'windows-zip' }}
+          INPUT_POLICY: ${{ inputs.signing_policy }}
+        run: |
+          $policy = if (-not [string]::IsNullOrWhiteSpace($env:INPUT_POLICY)) { $env:INPUT_POLICY } else { $env:DEFAULT_POLICY }
+          $enabled = ($env:HAS_TOKEN -eq 'true') -and (-not [string]::IsNullOrWhiteSpace($env:ORG_ID)) -and ($policy -ne 'unsigned')
+          $pkg = Get-Content -Raw -Path 'package.json' | ConvertFrom-Json
+          "enabled=$($enabled.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "policy=$policy" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "project=$env:PROJECT_SLUG" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "artifact_config=$env:ARTIFACT_CFG" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "version=$($pkg.version)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Version=$($pkg.version) SignPathEnabled=$enabled Policy=$policy Project=$env:PROJECT_SLUG ArtifactConfig=$env:ARTIFACT_CFG"
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Run quality & security gate (Typecheck, Vitest, Cargo test)
+        run: |
+          npm run typecheck
+          npm run test:ts
+          cargo test --workspace
+
+      - name: Build Windows native executable (LTO thin, no-bundle)
+        shell: pwsh
+        env:
+          CARGO_PROFILE_RELEASE_LTO: thin
+          CARGO_PROFILE_RELEASE_INCREMENTAL: 'false'
+        run: |
+          npm --workspace=@ridisc/desktop run tauri -- build --no-bundle --ci
+          if ($LASTEXITCODE -ne 0) { throw "tauri build failed with exit code $LASTEXITCODE" }
+          New-Item -ItemType Directory -Force -Path 'staging/app', 'staging/final' | Out-Null
+          $exePath = 'target/release/ridisc-desktop.exe'
+          if (-not (Test-Path $exePath)) {
+            throw "Expected release binary not found at $exePath"
+          }
+          Copy-Item -Force $exePath 'staging/app/RiDisc.exe'
+
+      - name: Upload unsigned RiDisc.exe artifact (Stage 1)
+        id: upload_unsigned_app
+        uses: actions/upload-artifact@v4
+        with:
+          name: ridisc-app-unsigned
+          path: staging/app/RiDisc.exe
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Sign RiDisc.exe via SignPath Foundation (Stage 1)
+        if: steps.signpath_cfg.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ steps.signpath_cfg.outputs.project }}
+          signing-policy-slug: ${{ steps.signpath_cfg.outputs.policy }}
+          artifact-configuration-slug: ${{ steps.signpath_cfg.outputs.artifact_config }}
+          github-artifact-id: ${{ steps.upload_unsigned_app.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: staging/signed-app
+
+      - name: Place signed RiDisc.exe before NSIS bundling & verify signature
+        if: steps.signpath_cfg.outputs.enabled == 'true'
+        shell: pwsh
+        env:
+          SIGN_POLICY: ${{ steps.signpath_cfg.outputs.policy }}
+        run: |
+          New-Item -ItemType Directory -Force -Path 'staging/signed-app-unpacked' | Out-Null
+          $zips = Get-ChildItem -Path 'staging/signed-app' -Filter '*.zip' -Recurse -ErrorAction SilentlyContinue
+          foreach ($z in $zips) {
+            Expand-Archive -Path $z.FullName -DestinationPath 'staging/signed-app-unpacked' -Force
+          }
+          $signedExe = Get-ChildItem -Path 'staging/signed-app-unpacked', 'staging/signed-app' -Filter '*.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $signedExe) {
+            throw 'SignPath did not return a signed RiDisc.exe'
+          }
+          $sig = Get-AuthenticodeSignature -FilePath $signedExe.FullName
+          Write-Host "RiDisc.exe Authenticode Status=$($sig.Status) Signer=$($sig.SignerCertificate.Subject)"
+          if (-not $sig.SignerCertificate) {
+            throw 'RiDisc.exe has no Authenticode signer certificate after SignPath signing'
+          }
+          if ($env:SIGN_POLICY -ne 'test-signing' -and $sig.Status -ne 'Valid') {
+            throw "Expected Valid Authenticode signature on RiDisc.exe, got $($sig.Status)"
+          }
+          Copy-Item -Force $signedExe.FullName 'target/release/ridisc-desktop.exe'
+          Copy-Item -Force $signedExe.FullName 'staging/final/RiDisc.exe'
+
+      - name: Stage unsigned RiDisc.exe when SignPath is not yet enabled
+        if: steps.signpath_cfg.outputs.enabled != 'true'
+        shell: pwsh
+        run: |
+          Copy-Item -Force 'staging/app/RiDisc.exe' 'staging/final/RiDisc.exe'
+
+      - name: Bundle NSIS installer (preserving signed RiDisc.exe via --no-binary-patching)
+        shell: pwsh
+        run: |
+          npm --workspace=@ridisc/desktop run tauri -- bundle --bundles nsis --no-sign --no-binary-patching --ci
+          if ($LASTEXITCODE -ne 0) { throw "tauri bundle failed with exit code $LASTEXITCODE" }
+          New-Item -ItemType Directory -Force -Path 'staging/installer' | Out-Null
+          $installer = Get-ChildItem -Path 'target/release/bundle/nsis' -Filter '*-setup.exe' | Select-Object -First 1
+          if (-not $installer) {
+            throw 'Expected NSIS installer not found in target/release/bundle/nsis'
+          }
+          Copy-Item -Force $installer.FullName (Join-Path 'staging/installer' $installer.Name)
+          "installer_name=$($installer.Name)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+        id: bundle_nsis
+
+      - name: Upload unsigned NSIS installer artifact (Stage 2)
+        id: upload_unsigned_installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: ridisc-installer-unsigned
+          path: staging/installer/*.exe
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Sign NSIS installer via SignPath Foundation (Stage 2)
+        if: steps.signpath_cfg.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ steps.signpath_cfg.outputs.project }}
+          signing-policy-slug: ${{ steps.signpath_cfg.outputs.policy }}
+          artifact-configuration-slug: ${{ steps.signpath_cfg.outputs.artifact_config }}
+          github-artifact-id: ${{ steps.upload_unsigned_installer.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: staging/signed-installer
+
+      - name: Collect signed NSIS installer & verify signature
+        if: steps.signpath_cfg.outputs.enabled == 'true'
+        shell: pwsh
+        env:
+          SIGN_POLICY: ${{ steps.signpath_cfg.outputs.policy }}
+          INSTALLER_NAME: ${{ steps.bundle_nsis.outputs.installer_name }}
+        run: |
+          New-Item -ItemType Directory -Force -Path 'staging/signed-installer-unpacked' | Out-Null
+          $zips = Get-ChildItem -Path 'staging/signed-installer' -Filter '*.zip' -Recurse -ErrorAction SilentlyContinue
+          foreach ($z in $zips) {
+            Expand-Archive -Path $z.FullName -DestinationPath 'staging/signed-installer-unpacked' -Force
+          }
+          $signedSetup = Get-ChildItem -Path 'staging/signed-installer-unpacked', 'staging/signed-installer' -Filter '*.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $signedSetup) {
+            throw 'SignPath did not return a signed NSIS installer'
+          }
+          $sig = Get-AuthenticodeSignature -FilePath $signedSetup.FullName
+          Write-Host "Installer Authenticode Status=$($sig.Status) Signer=$($sig.SignerCertificate.Subject)"
+          if (-not $sig.SignerCertificate) {
+            throw 'NSIS installer has no Authenticode signer certificate after SignPath signing'
+          }
+          if ($env:SIGN_POLICY -ne 'test-signing' -and $sig.Status -ne 'Valid') {
+            throw "Expected Valid Authenticode signature on installer, got $($sig.Status)"
+          }
+          Copy-Item -Force $signedSetup.FullName (Join-Path 'staging/final' $env:INSTALLER_NAME)
+
+      - name: Stage unsigned NSIS installer when SignPath is not yet enabled
+        if: steps.signpath_cfg.outputs.enabled != 'true'
+        shell: pwsh
+        env:
+          INSTALLER_NAME: ${{ steps.bundle_nsis.outputs.installer_name }}
+        run: |
+          Copy-Item -Force (Join-Path 'staging/installer' $env:INSTALLER_NAME) (Join-Path 'staging/final' $env:INSTALLER_NAME)
+
+      - name: Generate SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $lines = Get-ChildItem -Path 'staging/final' -Filter '*.exe' | Sort-Object Name | ForEach-Object {
+            $h = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$h  $($_.Name)"
+          }
+          $lines | Out-File -FilePath 'staging/final/SHA256SUMS.txt' -Encoding ascii
+          Get-Content 'staging/final/SHA256SUMS.txt'
+
+      - name: Upload final release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ridisc-windows-release-${{ steps.signpath_cfg.outputs.version }}
+          path: staging/final/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release (on v* tag push)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+          SIGNPATH_ENABLED: ${{ steps.signpath_cfg.outputs.enabled }}
+          SIGN_POLICY: ${{ steps.signpath_cfg.outputs.policy }}
+        run: |
+          $signingNote = if ($env:SIGNPATH_ENABLED -eq 'true' -and $env:SIGN_POLICY -ne 'test-signing') {
+            "Code signing: Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)."
+          } else {
+            "Code signing: Unsigned build (pending SignPath Foundation configuration)."
+          }
+
+          $notes = @(
+            "## RiDisc $env:TAG_NAME — Windows Desktop",
+            '',
+            '- **Installer (recommended):** `RiDisc_*_x64-setup.exe`',
+            '- **Portable executable:** `RiDisc.exe`',
+            '- **Checksums:** `SHA256SUMS.txt`',
+            '- **Web PWA:** https://ridisc.pages.dev',
+            '',
+            $signingNote
+          ) -join "`n"
+
+          $notesFile = 'staging/release-notes.md'
+          $notes | Out-File -FilePath $notesFile -Encoding utf8
+          $files = @(Get-ChildItem -Path 'staging/final' -File | ForEach-Object { $_.FullName })
+
+          $prevEap = $ErrorActionPreference
+          $ErrorActionPreference = 'Continue'
+          gh release view $env:TAG_NAME *> $null
+          $exists = ($LASTEXITCODE -eq 0)
+          $ErrorActionPreference = $prevEap
+
+          if ($exists) {
+            gh release edit $env:TAG_NAME --notes-file $notesFile
+            if ($LASTEXITCODE -ne 0) { throw "gh release edit failed with exit code $LASTEXITCODE" }
+            gh release upload $env:TAG_NAME @files --clobber
+            if ($LASTEXITCODE -ne 0) { throw "gh release upload failed with exit code $LASTEXITCODE" }
+          } else {
+            gh release create $env:TAG_NAME @files --title "RiDisc $env:TAG_NAME" --notes-file $notesFile
+            if ($LASTEXITCODE -ne 0) { throw "gh release create failed with exit code $LASTEXITCODE" }
+          }

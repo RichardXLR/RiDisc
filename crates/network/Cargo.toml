@@ -1,0 +1,39 @@
+[package]
+name = "ridisc-network"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+ridisc-core = { path = "../core" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+futures.workspace = true
+sha2.workspace = true
+hex.workspace = true
+libp2p = { version = "0.54", features = [
+  "tokio",
+  "quic",
+  "tcp",
+  "noise",
+  "yamux",
+  "dns",
+  "mdns",
+  "kad",
+  "identify",
+  "autonat",
+  "dcutr",
+  "relay",
+  "upnp",
+  "ping",
+  "gossipsub",
+  "request-response",
+  "json",
+  "macros",
+  "ed25519",
+] }

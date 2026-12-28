@@ -1,0 +1,45 @@
+{
+  "name": "ridisc-workspace",
+  "version": "2.1.0",
+  "private": true,
+  "description": "RiDisc — Plataforma de comunicação P2P totalmente descentralizada (Tauri 2 + Rust + rust-libp2p + WebRTC + TypeScript Strict).",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/desktop",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:legacy": "node server.js",
+    "dev:web": "npm --workspace=@ridisc/web run dev",
+    "dev:desktop": "npm --workspace=@ridisc/desktop run dev",
+    "build:web": "npm --workspace=@ridisc/web run build",
+    "build:desktop:ui": "npm --workspace=@ridisc/desktop run build",
+    "tauri:build": "npm --workspace=@ridisc/desktop run tauri:build",
+    "pub:setup": "node scripts/ridisc-ops.mjs setup",
+    "pub:status": "node scripts/ridisc-ops.mjs status",
+    "pub:web": "node scripts/ridisc-ops.mjs web",
+    "pub:exe": "node scripts/ridisc-ops.mjs exe",
+    "pub:exe:quick": "node scripts/ridisc-ops.mjs exe --no-bundle",
+    "pub:exe:full": "node scripts/ridisc-ops.mjs exe --full",
+    "pub:all": "node scripts/ridisc-ops.mjs all",
+    "watch:auto": "node scripts/ridisc-ops.mjs watch",
+    "bump": "node scripts/ridisc-ops.mjs bump",
+    "typecheck": "tsc -b packages/protocol packages/platform packages/core packages/ui apps/desktop apps/web",
+    "test:ts": "vitest run",
+    "test:browser": "npm run build:web && node tests/browser/smoke.mjs",
+    "test:rust": "cargo test --workspace"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@tauri-apps/api": "^2.2.0",
+    "@tauri-apps/cli": "^2.2.7",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.11",
+    "vitest": "^2.1.8"
+  }
+}

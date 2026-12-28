@@ -1,0 +1,260 @@
+/* ===========================================================================
+   RiDisc Liquid Glass v3 — Calm Apple Spatial Choreography & Motion Tokens
+   Owned exclusively by @ux-motion
+   Scope:
+   - Unified macOS Sequoia / Pro Studio Motion Tokens (140–220ms, zero flash)
+   - Calm, direct surface entrances (Hub, Voice Stage, Theater, Side Chat,
+     Voice Dock, Modals & Dynamic-Island Toast)
+   - Strict GPU-composited properties only (transform, opacity)
+   - Global reduced-motion, low-perf-mode & hidden-window governance
+   =========================================================================== */
+
+:root {
+  /* 1. Unified Apple Spring & Ease Language */
+  --m-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --m-ease-spring-snappy: cubic-bezier(0.2, 0.94, 0.32, 1);
+  --m-ease-spring-soft: cubic-bezier(0.25, 0.92, 0.34, 1);
+  --m-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --m-ease-inout-silk: cubic-bezier(0.42, 0, 0.22, 1);
+
+  /* 2. Calibrated Serene Duration Scale (140–220ms core) */
+  --m-dur-instant: 90ms;
+  --m-dur-micro: 140ms;
+  --m-dur-fast: 170ms;
+  --m-dur-med: 210ms;
+  --m-dur-slow: 240ms;
+
+  /* 3. Sync motion-responsive.css tokens to unified language */
+  --ease-spring: var(--m-ease-spring);
+  --ease-out: var(--m-ease-out-expo);
+  --dur-fast: var(--m-dur-micro);
+  --dur-med: 200ms;
+  --dur-slow: 240ms;
+}
+
+/* ---------------------------------------------------------------------------
+   1. Serene GPU-Only Keyframes (transform & opacity ONLY)
+   --------------------------------------------------------------------------- */
+@keyframes m-hub-card-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes m-stage-surface-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes m-dock-float-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes m-theater-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes m-sidechat-glide {
+  from {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes m-modal-spring-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.984);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes m-toast-island-spring {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes m-hub-field-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes m-topbar-context-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-4px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   2. Direct, Cohesive Surface Entrances (Zero Gimmick Stagger Waterfall)
+   --------------------------------------------------------------------------- */
+.room-hub-card {
+  position: relative;
+  isolation: isolate;
+  animation: m-hub-card-reveal 220ms var(--m-ease-spring) backwards;
+}
+
+#hub-room-name-wrap:not(.hidden) {
+  animation: m-hub-field-reveal 160ms var(--m-ease-spring) backwards;
+}
+
+#topbar-context:not(.hidden) {
+  animation: m-topbar-context-in 170ms var(--m-ease-spring) backwards;
+}
+
+#voice-empty-prompt:not(.hidden) {
+  animation: m-stage-surface-in 200ms var(--m-ease-spring) backwards;
+}
+
+/* Only animate dock entry when not inside Theater (Theater owns translateX(-50%)) */
+.voice-stage:not(.has-theater) .voice-controls-bar:not(.hidden) {
+  animation: m-dock-float-in 210ms var(--m-ease-spring) backwards;
+}
+
+#screen-theater:not(.hidden) {
+  animation: m-theater-bloom 190ms var(--m-ease-out-expo) backwards;
+}
+
+/* Never run scale/bloom entrance animation when entering or holding fullscreen (prevents 1:1 top-layer distortion) */
+#screen-theater:fullscreen,
+#screen-theater:-webkit-full-screen,
+#screen-theater.is-theater-fullscreen {
+  animation: none !important;
+  transform: none !important;
+}
+
+/* Desktop sidechat drawer glide */
+.chat-stage.is-sidechat:not(.hidden) {
+  animation: m-sidechat-glide 190ms var(--m-ease-spring) backwards;
+}
+
+/* Settings, Screen Share & Diagnostics modal entrances */
+.modal {
+  position: relative;
+  isolation: isolate;
+  animation: m-modal-spring-in 200ms var(--m-ease-spring) backwards;
+}
+
+/* Dynamic-Island toast settle (releases opacity for dismiss fade) */
+.toast {
+  animation: m-toast-island-spring 200ms var(--m-ease-spring) backwards;
+}
+
+/* Settings background option panes reveal smoothly on tab change */
+#modal-settings .bg-pane:not(.hidden),
+#modal-settings .bg-fx-sliders:not(.hidden) {
+  animation: m-hub-field-reveal 160ms var(--m-ease-spring) backwards;
+}
+
+/* Ensure Voice Dock has relative stacking without breaking Theater absolute position */
+:where(.voice-controls-bar) {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Preserve mobile bottom-sheet slide-up on narrow viewports (<= 640px) */
+@media (max-width: 640px) {
+  .modal-backdrop .modal {
+    animation: modal-sheet-up 220ms var(--m-ease-spring) backwards;
+  }
+}
+
+@media (max-width: 768px) {
+  .chat-stage.is-sidechat:not(.hidden) {
+    animation: modal-fade-in 150ms var(--m-ease-out-expo) backwards;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   3. Global Governance: Low-Perf Mode, Hidden Window & Prefers-Reduced-Motion
+   --------------------------------------------------------------------------- */
+:root[data-perf-mode="low"] .room-hub-card,
+:root[data-perf-mode="low"] #voice-empty-prompt,
+:root[data-perf-mode="low"] .voice-controls-bar,
+:root[data-perf-mode="low"] #screen-theater,
+:root[data-perf-mode="low"] .chat-stage.is-sidechat,
+:root[data-perf-mode="low"] .modal,
+:root[data-perf-mode="low"] .toast,
+body.perf-mode .room-hub-card,
+body.perf-mode #voice-empty-prompt,
+body.perf-mode .voice-controls-bar,
+body.perf-mode #screen-theater,
+body.perf-mode .chat-stage.is-sidechat,
+body.perf-mode .modal,
+body.perf-mode .toast {
+  animation: none !important;
+}
+
+:root[data-window-hidden="1"] *,
+:root[data-window-hidden="1"] *::before,
+:root[data-window-hidden="1"] *::after,
+.is-tab-hidden *,
+.is-tab-hidden *::before,
+.is-tab-hidden *::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-hub-card,
+  #hub-room-name-wrap,
+  #topbar-context,
+  #voice-empty-prompt,
+  .voice-controls-bar,
+  #screen-theater,
+  .chat-stage.is-sidechat,
+  .modal,
+  .toast,
+  #modal-settings .bg-pane,
+  #modal-settings .bg-fx-sliders {
+    animation: none !important;
+  }
+}

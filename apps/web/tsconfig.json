@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "src"
+  },
+  "references": [
+    { "path": "../../packages/protocol" },
+    { "path": "../../packages/platform" },
+    { "path": "../../packages/core" },
+    { "path": "../../packages/ui" }
+  ],
+  "include": ["src/**/*.ts"]
+}
