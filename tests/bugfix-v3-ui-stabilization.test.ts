@@ -491,12 +491,13 @@ async function flushMicrotasks(rounds = 8): Promise<void> {
 
 async function waitForAsyncCondition(
   predicate: () => boolean,
-  maxTicks = 40
+  maxTicks = 200
 ): Promise<void> {
   for (let i = 0; i < maxTicks; i += 1) {
     if (predicate()) return;
     await new Promise<void>((resolve) => setImmediate(resolve));
   }
+  throw new Error('Timed out waiting for async test condition');
 }
 
 afterEach(() => {
