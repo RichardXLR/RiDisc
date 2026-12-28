@@ -51,14 +51,14 @@ jobs:
       - name: TypeScript typecheck
         run: npm run typecheck
 
-      - name: Run TypeScript test suite (Vitest)
-        run: npm run test:ts
-
       - name: Build Web PWA
         run: npm run build:web
 
       - name: Build Desktop UI
         run: npm run build:desktop:ui
+
+      - name: Run TypeScript test suite (Vitest)
+        run: npm run test:ts
 
       - name: Run Rust workspace tests
         run: cargo test --workspace

@@ -1,4 +1,4 @@
-/* RiDisc Crystal Liquid Glass v2.0.12 — Apple visionOS / macOS Tahoe Material System (Owned by @glass)
+/* RiDisc Crystal Liquid Glass v2.0.12 — Apple visionOS / macOS Tahoe Material System
    Scope: colors, translucency, optical light fields, backdrop-filter, specular hairlines, shadows,
    floating scrollbars, select chevrons, Control Center sliders, macOS translucent toggle switches,
    WCAG AA+ Light/Dark contrast, @supports, reduced-transparency, and low-perf fallbacks.
@@ -122,7 +122,7 @@ body,
 }
 
 /* Whisper-subtle monochromatic silver/ice architectural light field behind Hub & Stage
-   so crystal frosted glass refracts genuine depth — ZERO purple/blue/neon AI blobs */
+   so crystal frosted glass refracts genuine depth without purple or blue blobs */
 .voice-stage {
   background:
     radial-gradient(ellipse 56% 36% at 50% 18%, rgba(235, 242, 255, 0.068) 0%, rgba(226, 234, 248, 0.022) 45%, transparent 72%),

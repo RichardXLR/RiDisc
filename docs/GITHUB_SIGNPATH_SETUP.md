@@ -4,26 +4,26 @@ Este guia mostra passo a passo como publicar o código do **RiDisc** no GitHub, 
 
 ---
 
-## Etapa 1 — Criar o repositório público no GitHub e subir o código
+## Etapa 1 — Conferir o repositório público no GitHub
 
-1. Crie um repositório **Público** no GitHub chamado `ridisc` (sem marcar README nem License, pois já criamos aqui).
-2. Abra o **CODE_SIGNING_POLICY.md** e troque `Richard` pelo seu `@usuario` real do GitHub (ex: `Richard (@seu-usuario)`).
-3. No PowerShell, dentro da pasta do projeto (`C:\Users\SnyX\.gemini\antigravity\scratch\litecord`), rode:
+O código do RiDisc já está em [https://github.com/RichardXLR/RiDisc](https://github.com/RichardXLR/RiDisc).
+
+1. Confirme que o repositório continua **público**.
+2. Abra o **CODE_SIGNING_POLICY.md** e confira se o mantenedor está como `RichardXLR`.
+3. No PowerShell, na pasta do projeto, rode:
 
 ```powershell
-git init -b main
 git status
 ```
 
 > **Conferência de segurança obrigatória:** verifique no `git status` que `.env.deploy.local`, `.ridisc-build-cache.json`, `node_modules/`, `target/` e `release-output/` **NÃO aparecem** (o `.gitignore` já bloqueia todos eles).
 
-4. Faça o primeiro commit e envie para o GitHub:
+4. Se houver mudanças locais para publicar:
 
 ```powershell
 git add .
-git commit -m "RiDisc v2.1.0: Initial public open-source release"
-git remote add origin https://github.com/SEU_USUARIO/ridisc.git
-git push -u origin main
+git commit -m "Describe the change"
+git push origin main
 ```
 
 ---
@@ -50,10 +50,10 @@ Acompanhe na aba **Actions** do GitHub:
 
 1. Acesse **[https://signpath.org](https://signpath.org)** e clique em **Apply for free open-source code signing**.
 2. Preencha o formulário apontando para:
-   - **Repository URL:** `https://github.com/SEU_USUARIO/ridisc`
+   - **Repository URL:** `https://github.com/RichardXLR/RiDisc`
    - **License:** `MIT`
-   - **Code Signing Policy URL:** `https://github.com/SEU_USUARIO/ridisc/blob/main/CODE_SIGNING_POLICY.md`
-   - **Privacy Policy URL:** `https://github.com/SEU_USUARIO/ridisc/blob/main/PRIVACY.md`
+   - **Code Signing Policy URL:** `https://github.com/RichardXLR/RiDisc/blob/main/CODE_SIGNING_POLICY.md`
+   - **Privacy Policy URL:** `https://github.com/RichardXLR/RiDisc/blob/main/PRIVACY.md`
    - **Build System:** `GitHub Actions (GitHub-hosted windows-latest runners)`
 3. Aguarde o e-mail de aprovação da SignPath Foundation (normalmente ~1 semana).
 
@@ -63,7 +63,7 @@ Acompanhe na aba **Actions** do GitHub:
 
 Quando a SignPath aprovar seu projeto:
 
-1. **Instale o SignPath GitHub App** no repositório `SEU_USUARIO/ridisc` (link fornecido no painel da SignPath).
+1. **Instale o SignPath GitHub App** no repositório `RichardXLR/RiDisc` (link fornecido no painel da SignPath).
 2. No painel da SignPath, crie uma **Artifact Configuration** com slug **`windows-zip`** usando este XML (ele assina qualquer `.exe` dentro do `.zip` enviado pelo GitHub Actions):
 
 ```xml

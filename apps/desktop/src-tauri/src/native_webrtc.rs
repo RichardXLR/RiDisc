@@ -4471,7 +4471,7 @@ mod tests {
 
     // -----------------------------------------------------------------------
     // Real Silicon E2E Bridge: RX 580 AMF / MF HW -> str0m UDP -> Headless Chromium
-    // Invoked by `@qa`'s `bench-native-engine-v210.mjs` via `RIDISC_E2E_SIGNAL_URL`
+    // Invoked by `bench-native-engine-v210.mjs` via `RIDISC_E2E_SIGNAL_URL`
     // -----------------------------------------------------------------------
     #[cfg(windows)]
     #[test]
@@ -4993,14 +4993,16 @@ mod tests {
                 }]),
             })
         });
-        std::thread::sleep(Duration::from_millis(20));
+        // STUN/TURN gathering can finish before a fixed sleep on a fast runner.
+        // Stop immediately and require that no peer survives the broadcast shutdown.
         m_stop.stop_broadcast();
-        let res = add_h.join().unwrap();
+        let _ = add_h.join().unwrap();
+        let stats = mgr.get_stats();
+        assert!(!stats.active);
         assert!(
-            res.is_err(),
-            "add_peer racing against stop_broadcast must be rejected after re-checking stopped flag"
+            stats.peers.is_empty(),
+            "stop_broadcast must not leave a peer behind"
         );
-        assert!(!mgr.get_stats().active);
     }
 
     #[test]

@@ -1,6 +1,6 @@
 # RiDisc
 
-**RiDisc** is a 100% decentralized, peer-to-peer (P2P) voice, video, screen sharing, chat, and direct file transfer application built with **Tauri 2**, **Rust**, **WebRTC / Str0m**, **libp2p**, and **TypeScript**.
+RiDisc is a peer-to-peer app for voice, video, screen sharing, chat, and file transfer. The Windows desktop build uses Tauri 2 and Rust. The web build is a static PWA. Media and chat go directly between people in the same room.
 
 - **Web PWA (static, zero backend servers):** [https://ridisc.pages.dev](https://ridisc.pages.dev)
 - **Windows Desktop App:** Native Rust + Tauri 2 application with GPU-accelerated Zero-Copy screen capture/encoding (AMD AMF, NVIDIA NVENC, Intel Quick Sync, and universal software/WebView2 fallback) and WASAPI application audio isolation.

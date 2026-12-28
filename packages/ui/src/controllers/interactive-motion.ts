@@ -1,5 +1,4 @@
 // RiDisc Liquid Glass v3 — Interactive Motion Controller
-// Owned exclusively by @ux-motion
 // Scope:
 // 1. Sliding satin macOS Sequoia segmented tab indicators (#hub-mode-tabs, #call-bg-mode-group, #chat-bg-mode-group)
 // 2. Incremental entrance choreography for newly added .voice-card & live chat appends (.msg-row.is-msg-new) + tactile .reaction-chip.is-pop

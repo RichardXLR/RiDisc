@@ -491,12 +491,13 @@ async function flushMicrotasks(rounds = 8): Promise<void> {
 
 async function waitForAsyncCondition(
   predicate: () => boolean,
-  maxTicks = 40
+  maxTicks = 200
 ): Promise<void> {
   for (let i = 0; i < maxTicks; i += 1) {
     if (predicate()) return;
     await new Promise<void>((resolve) => setImmediate(resolve));
   }
+  throw new Error('Timed out waiting for async test condition');
 }
 
 afterEach(() => {
@@ -898,12 +899,16 @@ describe('BUG-009: Watch Party Ed25519 delegated grant race protection', () => {
           grantCountBefore + 1
         );
       });
-      expect(h.ctrl.isActive()).toBe(false);
-      expect(h.ctrl.isVideoController()).toBe(false);
+      await vi.waitFor(() => {
+        expect(h.ctrl.isActive()).toBe(false);
+        expect(h.ctrl.isVideoController()).toBe(false);
+      });
 
       h.ctrl.handlePeerDisconnected(peerB.peerId);
-      expect(h.ctrl.isVideoController()).toBe(true);
-      expect(h.ctrl.getLaunchedByPeerId()).toBeNull();
+      await vi.waitFor(() => {
+        expect(h.ctrl.isVideoController()).toBe(true);
+        expect(h.ctrl.getLaunchedByPeerId()).toBeNull();
+      });
     } finally {
       h.ctrl.destroy();
     }

@@ -497,7 +497,7 @@ describe('v2.0.14 Feature B — Chat Inline Images, Videos + Lightbox & Download
     expect(appCtrl).toContain('function openVideoLightbox(');
     expect(appCtrl).toContain('function openImageLightbox(');
 
-    // AI Liquid Glass sound icon above Chamada de Voz
+    // Sound icon above Chamada de Voz
     expect(iconBytes.length).toBeGreaterThan(2000);
     expect(iconBytes[0]).toBe(0xff);
     expect(iconBytes[1]).toBe(0xd8);

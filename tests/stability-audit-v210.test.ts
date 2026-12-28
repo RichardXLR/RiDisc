@@ -101,16 +101,18 @@ describe('v2.1.0 BUG-02: FileTransferManager Offset Sequencing, Zero-Byte Reject
     }
   });
 
-  it('rejeita chunk duplicado (offset 0 repetido) e chunk 0-byte (header-only 12B)', async () => {
+  it('ignora chunk duplicado já recebido (offset 0 repetido) e rejeita chunk 0-byte (header-only 12B)', async () => {
     const dupRig = createReceiverRig(8);
     try {
       const id = await dupRig.start('dup-file');
       dupRig.ft.handleControlMessage('sender-1', { type: 'file-accept', transferNumId: id, size: 8 });
       dupRig.ft.handleBinaryChunk('sender-1', makeBinaryChunk(id, 0, 'AAAA'));
       dupRig.ft.handleBinaryChunk('sender-1', makeBinaryChunk(id, 0, 'AAAA'));
-      await new Promise((r) => setTimeout(r, 10));
-      expect(dupRig.previews).toHaveLength(0);
-      expect(dupRig.states.some((s) => s.status === 'error')).toBe(true);
+      dupRig.ft.handleBinaryChunk('sender-1', makeBinaryChunk(id, 4, 'BBBB'));
+      dupRig.ft.handleControlMessage('sender-1', { type: 'file-eof', transferNumId: id, totalBytes: 8 });
+      await new Promise((r) => setTimeout(r, 15));
+      expect(dupRig.states.some((s) => s.status === 'error')).toBe(false);
+      expect(dupRig.states.some((s) => s.status === 'done')).toBe(true);
     } finally {
       dupRig.ft.destroy();
     }

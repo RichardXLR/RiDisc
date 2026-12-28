@@ -1,6 +1,5 @@
 /* RiDisc Liquid Glass v3 — PWA Install Pill, Hub Install Action & Update Banner
- * Owned exclusively by @ux-motion
- * - Zero AI indigo/purple gradients; neutral Apple Liquid Glass v3 + var(--accent)
+ * - Neutral Apple Liquid Glass v3 + var(--accent), without indigo or purple gradients
  * - Desktop: .pwa-update-banner anchored bottom-left (NEVER covers dock, headers, X, sidebars or toasts)
  * - Mobile (<= 720px): anchored cleanly above bottom call dock (or bottom on Hub landing)
  * - Preserves legacy packages/ui/src/styles.css untouched

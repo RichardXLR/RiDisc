@@ -1,0 +1,17 @@
+# Keep LF in the working tree so SHA-256 and source-contract tests match on Windows.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.bmp binary
+*.webp binary
+*.wasm binary
+*.onnx binary
+*.bin binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary

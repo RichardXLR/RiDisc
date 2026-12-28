@@ -1,5 +1,4 @@
 // RiDisc Liquid Glass v3 — Voice Grid Viewport Motion Governance Controller
-// Owned exclusively by @ux-motion
 // Zero decorative DOM injection (no orbit rings, no sheen beams), zero rAF loops,
 // full IntersectionObserver + MutationObserver lifecycle pausing on #voice-grid
 // (offscreen, hub visible, theater-active, hidden tab, perf-mode, reduced-motion),

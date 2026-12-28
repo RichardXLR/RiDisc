@@ -349,7 +349,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('Neon — Busca no chat: foco, teclado, corridas ao trocar conversa, textos longos e estados vazios', () => {
+describe('Busca no chat: foco, teclado, corridas ao trocar conversa, textos longos e estados vazios', () => {
   it('re-foca o campo de entrada e limpa resultados atrasados quando troca de canal A -> B -> A antes de sync()', async () => {
     vi.useFakeTimers();
     const pending = deferred<ChatMessage[]>();
@@ -583,7 +583,7 @@ describe('Neon — Busca no chat: foco, teclado, corridas ao trocar conversa, te
   });
 });
 
-describe('Neon — Renderização do chat: textos longos, respostas, estados vazios e CSS responsivo', () => {
+describe('Renderização do chat: textos longos, respostas, estados vazios e CSS responsivo', () => {
   it('trunca com segurança citações de resposta (replyTo) muito longas e remove quebras de linha na barra de citação', () => {
     const longReply = `${'linha longa '.repeat(40)}\nsegunda linha\n${'semespaco'.repeat(30)}`;
     const input: ChatRowRenderInput = {
@@ -771,7 +771,7 @@ describe('Neon — Renderização do chat: textos longos, respostas, estados vaz
     expect(formatTypingBarText(['Alice', 'Bob', 'Carlos', 'Duda'])).toBe('Alice, Bob e +2 estão digitando...');
   });
 
-  it('remove content-visibility: auto de .chat-search-result para evitar innerText vazio no Chrome (reporte do Codex)', () => {
+  it('remove content-visibility: auto de .chat-search-result para evitar innerText vazio no Chrome', () => {
     const css = readFileSync(
       resolve(process.cwd(), 'packages/ui/src/styles/chat-search.css'),
       'utf8'

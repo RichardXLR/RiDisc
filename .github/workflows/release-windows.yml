@@ -76,6 +76,8 @@ jobs:
       - name: Run quality & security gate (Typecheck, Vitest, Cargo test)
         run: |
           npm run typecheck
+          npm run build:web
+          npm run build:desktop:ui
           npm run test:ts
           cargo test --workspace
 
